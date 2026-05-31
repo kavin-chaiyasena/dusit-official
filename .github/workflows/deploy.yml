@@ -1,0 +1,33 @@
+name: Deploy Dusitchintana Website
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy to OCI server
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_HOST: ${{ secrets.DUSIT_DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DUSIT_DEPLOY_USER }}
+          SSH_KEY: ${{ secrets.DUSIT_DEPLOY_SSH_KEY }}
+        run: |
+          set -Eeuo pipefail
+
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/dusit_deploy_key
+          chmod 600 ~/.ssh/dusit_deploy_key
+
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+          ssh \
+            -i ~/.ssh/dusit_deploy_key \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$SSH_USER@$SSH_HOST"
