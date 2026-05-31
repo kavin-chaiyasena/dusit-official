@@ -1,0 +1,25 @@
+# OS/editor
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+
+# Secrets / configs
+.env
+*.env
+*.key
+*.pem
+*.crt
+*.p12
+*.sqlite
+*.sqlite3
+*.db
+*.log
+.htpasswd
+
+# Backups
+backup/
+backups/
+*.bak
+*.backup
+*.old
