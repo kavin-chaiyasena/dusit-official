@@ -1,0 +1,208 @@
+openapi: 3.1.0
+info:
+  title: Dusitchintana Website Backend API
+  version: 0.1.0
+  description: >
+    Draft API contract for future Dusitchintana website backend integration.
+    This is a planning scaffold only and is not currently deployed.
+servers:
+  - url: https://dusit.dyn.mk
+    description: Production website origin
+paths:
+  /api/health:
+    get:
+      summary: Backend health check
+      description: Public-safe health check for the backend service.
+      responses:
+        '200':
+          description: Backend is available
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, updated_at]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  updated_at:
+                    type: string
+                    format: date-time
+  /api/public/status:
+    get:
+      summary: Public-safe server status
+      description: >
+        Returns public-safe status only. Must not expose internal IPs,
+        tokens, container names, admin URLs, or raw infrastructure details.
+      responses:
+        '200':
+          description: Public-safe status summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicStatus'
+  /api/public/news:
+    get:
+      summary: Public news feed
+      description: Returns sanitized public news items.
+      responses:
+        '200':
+          description: News list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NewsItem'
+  /api/admin/approval-summary:
+    get:
+      summary: Protected read-only approval summary
+      description: >
+        Protected admin endpoint for read-only whitelist/builder request summary.
+        This endpoint should require authentication before deployment.
+      security:
+        - adminSession: []
+      responses:
+        '200':
+          description: Approval summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalSummary'
+        '401':
+          description: Not authenticated
+        '403':
+          description: Not authorized
+  /api/admin/audit-log:
+    get:
+      summary: Protected read-only audit log
+      description: Returns recent admin or trust actions for review.
+      security:
+        - adminSession: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Audit log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditLogEntry'
+components:
+  securitySchemes:
+    adminSession:
+      type: apiKey
+      in: cookie
+      name: dusit_admin_session
+      description: Placeholder for future admin session authentication.
+  schemas:
+    PublicStatus:
+      type: object
+      required: [updated_at, services]
+      properties:
+        updated_at:
+          type: string
+          format: date-time
+        services:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ServiceStatus'
+    ServiceStatus:
+      type: object
+      required: [label, status]
+      properties:
+        label:
+          type: string
+          examples: [Minecraft Java]
+        status:
+          type: string
+          enum: [online, offline, degraded, maintenance, unknown]
+        public_address:
+          type: string
+          examples: [dusit.dyn.mk]
+    NewsItem:
+      type: object
+      required: [id, title, date, content]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        date:
+          type: string
+          format: date
+        content:
+          type: string
+    ApprovalSummary:
+      type: object
+      required: [updated_at, mode, counts, requests]
+      properties:
+        updated_at:
+          type: string
+          format: date-time
+        mode:
+          type: string
+          enum: [read-only]
+        counts:
+          type: object
+          properties:
+            pending:
+              type: integer
+            approved:
+              type: integer
+            rejected:
+              type: integer
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApprovalRequest'
+    ApprovalRequest:
+      type: object
+      required: [id, type, minecraft_name, status, created_at]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [whitelist, builder, account-add, builder-removal]
+        minecraft_name:
+          type: string
+        discord_name:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, APPROVED, REJECTED, CANCELLED, UNKNOWN]
+        created_at:
+          type: string
+        decided_at:
+          type: string
+          nullable: true
+        note_preview:
+          type: string
+    AuditLogEntry:
+      type: object
+      required: [id, action_type, status, created_at]
+      properties:
+        id:
+          type: integer
+        action_type:
+          type: string
+        actor:
+          type: string
+        target:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+        reason:
+          type: string
