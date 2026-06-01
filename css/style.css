@@ -201,10 +201,20 @@ nav .logo {
     background-color: var(--cds-layer-01);
 }
 
-.news-date {
-    font-size: 0.75rem;
-    color: var(--cds-text-secondary);
-    margin-bottom: var(--cds-spacing-03);
+.news-content-full {
+    display: none;
+    margin-top: var(--cds-spacing-04);
+    padding-top: var(--cds-spacing-04);
+    border-top: 1px solid var(--cds-border-subtle);
+    color: var(--cds-text-primary);
+}
+
+.news-card.expanded .news-content-full {
+    display: block;
+}
+
+.news-card.expanded .news-preview {
+    display: none;
 }
 
 /* Skeleton */

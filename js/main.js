@@ -32,11 +32,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         newsContainer.innerHTML = news.map(item => `
-            <article class="news-card">
+            <article class="news-card" id="news-${item.id}">
                 <div class="news-date">${formatDate(item.date)}</div>
                 <h3>${item.title}</h3>
-                <p>${item.content}</p>
-                <a href="#" class="btn btn-secondary" style="margin-top: auto; padding: var(--cds-spacing-03) var(--cds-spacing-05); font-size: 0.75rem;">Read More</a>
+                <p class="news-preview">${item.content.substring(0, 100)}${item.content.length > 100 ? '...' : ''}</p>
+                <div class="news-content-full">
+                    <p>${item.content}</p>
+                </div>
+                <button class="btn btn-secondary read-more-btn" 
+                        style="margin-top: auto; padding: var(--cds-spacing-03) var(--cds-spacing-05); font-size: 0.75rem;"
+                        onclick="toggleNews(${item.id})">
+                    Read More
+                </button>
             </article>
         `).join('');
     }
@@ -45,6 +52,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const options = { year: 'numeric', month: 'long', day: 'numeric' };
         return new Date(dateString).toLocaleDateString('en-US', options);
     }
+
+    // Global toggle function
+    window.toggleNews = (id) => {
+        const card = document.getElementById(`news-${id}`);
+        const btn = card.querySelector('.read-more-btn');
+        const isExpanded = card.classList.toggle('expanded');
+        
+        btn.textContent = isExpanded ? 'Show Less' : 'Read More';
+    };
 
     fetchNews();
 
