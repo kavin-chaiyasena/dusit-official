@@ -37,6 +37,7 @@ jobs:
           rsync -az --delete \
             --exclude='.git/' \
             --exclude='.github/' \
+            --exclude='backend/' \
             --exclude='README.md' \
             --exclude='.gitignore' \
             -e "ssh $SSH_OPTS" \
