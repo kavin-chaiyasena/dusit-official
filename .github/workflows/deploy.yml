@@ -12,22 +12,32 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy over SSH
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Deploy static site over SSH
         env:
           SSH_HOST: ${{ secrets.DUSIT_DEPLOY_HOST }}
           SSH_USER: ${{ secrets.DUSIT_DEPLOY_USER }}
           SSH_KEY: ${{ secrets.DUSIT_DEPLOY_SSH_KEY }}
+          DEPLOY_PATH: /var/www/dusit-official
         run: |
           set -Eeuo pipefail
 
           mkdir -p ~/.ssh
-          echo "$SSH_KEY" > ~/.ssh/dusit_deploy_key
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/dusit_deploy_key
           chmod 600 ~/.ssh/dusit_deploy_key
 
           ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
-          ssh \
-            -i ~/.ssh/dusit_deploy_key \
-            -o IdentitiesOnly=yes \
-            -o StrictHostKeyChecking=yes \
-            "$SSH_USER@$SSH_HOST"
+          SSH_OPTS="-i ~/.ssh/dusit_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+
+          ssh $SSH_OPTS "$SSH_USER@$SSH_HOST" "mkdir -p '$DEPLOY_PATH'"
+
+          rsync -az --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='README.md' \
+            --exclude='.gitignore' \
+            -e "ssh $SSH_OPTS" \
+            ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
