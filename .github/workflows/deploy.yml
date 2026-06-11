@@ -38,6 +38,7 @@ jobs:
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='backend/' \
+            --exclude='resourcepacks/' \
             --exclude='README.md' \
             --exclude='.gitignore' \
             -e "ssh $SSH_OPTS" \
