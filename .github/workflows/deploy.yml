@@ -40,6 +40,7 @@ jobs:
           test -f css/style.css
           test -f js/main.js
           test -f data/news.json
+          test -f data/status.json
           test -f privacy.html
           test -f terms.html
 
@@ -49,8 +50,20 @@ jobs:
           fi
 
           python3 -m json.tool data/news.json >/dev/null
+          python3 -m json.tool data/status.json >/dev/null
 
           echo "Repository preflight passed."
+
+      - name: Preflight backend prototype
+        run: |
+          set -Eeuo pipefail
+
+          test -f backend/app.py
+          test -f backend/test_app.py
+          python3 -m py_compile backend/app.py backend/test_app.py
+          python3 -m unittest backend/test_app.py
+
+          echo "Backend prototype preflight passed."
 
   deploy:
     name: Deploy static site to OCI server
@@ -126,6 +139,7 @@ jobs:
           check_url "$PUBLIC_ORIGIN/js/main.js" "200"
           check_url "$PUBLIC_ORIGIN/css/style.css" "200"
           check_url "$PUBLIC_ORIGIN/data/news.json" "200"
+          check_url "$PUBLIC_ORIGIN/data/status.json" "200"
           check_url "$PUBLIC_ORIGIN/resourcepacks/dusit-java-merged-mtv-jext-qa-f3c88bfe.zip" "200"
           check_url "$PUBLIC_ORIGIN/.git/HEAD" "404"
           check_url "$PUBLIC_ORIGIN/.github/workflows/deploy.yml" "404"
