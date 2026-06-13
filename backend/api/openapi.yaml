@@ -1,0 +1,116 @@
+openapi: 3.1.0
+info:
+  title: Dusitchintana Public Website API
+  version: 0.2.0
+  description: Draft public read-only API contract for the Dusitchintana website.
+servers:
+  - url: https://dusit.dyn.mk
+    description: Production website origin
+paths:
+  /api/health:
+    get:
+      summary: Backend health check
+      description: Public-safe health check for a future backend service.
+      responses:
+        '200':
+          description: Backend is available
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - updated_at
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+                  updated_at:
+                    type: string
+                    format: date-time
+  /api/public/status:
+    get:
+      summary: Public-safe server status
+      description: Returns the same public-safe shape as data/status.json.
+      responses:
+        '200':
+          description: Public-safe status snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicStatus'
+  /api/public/news:
+    get:
+      summary: Public news feed
+      description: Returns public news items compatible with data/news.json.
+      responses:
+        '200':
+          description: News list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NewsItem'
+components:
+  schemas:
+    PublicStatus:
+      type: object
+      required:
+        - updated_at
+        - summary
+        - services
+      properties:
+        updated_at:
+          type: string
+          format: date-time
+        summary:
+          type: string
+        note:
+          type: string
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceStatus'
+    ServiceStatus:
+      type: object
+      required:
+        - id
+        - label
+        - status
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        status:
+          type: string
+          enum:
+            - online
+            - open
+            - degraded
+            - maintenance
+            - offline
+            - unknown
+        detail:
+          type: string
+    NewsItem:
+      type: object
+      required:
+        - id
+        - title
+        - date
+        - content
+      properties:
+        id:
+          oneOf:
+            - type: integer
+            - type: string
+        title:
+          type: string
+        date:
+          type: string
+          format: date
+        content:
+          type: string
