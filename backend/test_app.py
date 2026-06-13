@@ -4,12 +4,18 @@
 from __future__ import annotations
 
 import json
+import sys
 import threading
 import urllib.error
 import urllib.request
 import unittest
+from pathlib import Path
 
-from app import make_server
+BACKEND_DIR = Path(__file__).resolve().parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from app import make_server  # noqa: E402
 
 
 class BackendSmokeTest(unittest.TestCase):
