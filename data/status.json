@@ -1,0 +1,31 @@
+{
+  "updated_at": "2026-06-13T14:40:00Z",
+  "summary": "Online",
+  "note": "Public-safe status snapshot. This file is maintained manually until a read-only backend status API exists.",
+  "services": [
+    {
+      "id": "website",
+      "label": "Website",
+      "status": "online",
+      "detail": "Official website is reachable at dusit.dyn.mk."
+    },
+    {
+      "id": "minecraft-java",
+      "label": "Minecraft Java",
+      "status": "online",
+      "detail": "Use dusit.dyn.mk after your whitelist request is approved."
+    },
+    {
+      "id": "minecraft-bedrock",
+      "label": "Minecraft Bedrock",
+      "status": "online",
+      "detail": "Bedrock cross-play is available through the public server address."
+    },
+    {
+      "id": "discord-applications",
+      "label": "Discord Applications",
+      "status": "open",
+      "detail": "Visitor and builder applications are handled through Discord."
+    }
+  ]
+}
