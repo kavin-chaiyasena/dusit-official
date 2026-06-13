@@ -23,15 +23,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Deploy static site to OCI server
+  validate:
+    name: Validate static site
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    if: github.event_name == 'push' || inputs.confirm == 'DEPLOY'
-
-    env:
-      DEPLOY_PATH: /var/www/dusit-official
-      PUBLIC_ORIGIN: https://dusit.dyn.mk
+    timeout-minutes: 5
 
     steps:
       - name: Check out repository
@@ -56,6 +51,21 @@ jobs:
           python3 -m json.tool data/news.json >/dev/null
 
           echo "Repository preflight passed."
+
+  deploy:
+    name: Deploy static site to OCI server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm == 'DEPLOY'
+
+    env:
+      DEPLOY_PATH: /var/www/dusit-official
+      PUBLIC_ORIGIN: https://dusit.dyn.mk
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
 
       - name: Preflight deploy secrets
         env:
