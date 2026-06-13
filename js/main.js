@@ -4,6 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const NEWS_REFRESH_MS = 5 * 60 * 1000;
     const STATUS_REFRESH_MS = 60 * 1000;
     const NEWS_PREVIEW_LENGTH = 100;
+    const NEWS_ENDPOINTS = ['/api/public/news', 'data/news.json'];
+    const STATUS_ENDPOINTS = ['/api/public/status', 'data/status.json'];
 
     if (newsContainer) {
         fetchNews();
@@ -17,13 +19,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function fetchNews() {
         try {
-            // Keep the current loading-state feel while the static JSON loads.
+            // Keep the current loading-state feel while the public data loads.
             await new Promise(resolve => setTimeout(resolve, 800));
 
-            const response = await fetch('data/news.json', { cache: 'no-store' });
-            if (!response.ok) throw new Error('Failed to fetch news');
-
-            const rawNews = await response.json();
+            const rawNews = await fetchJsonWithFallback(NEWS_ENDPOINTS, 'news');
             if (!Array.isArray(rawNews)) throw new Error('News feed must be an array');
 
             const news = rawNews
@@ -40,10 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function fetchStatus() {
         try {
-            const response = await fetch('data/status.json', { cache: 'no-store' });
-            if (!response.ok) throw new Error('Failed to fetch status');
-
-            const rawStatus = await response.json();
+            const rawStatus = await fetchJsonWithFallback(STATUS_ENDPOINTS, 'status');
             const status = normalizeStatus(rawStatus);
 
             renderStatus(status);
@@ -51,6 +47,23 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Error loading status:', error);
             renderContainerMessage(statusContainer, 'Status snapshot is unavailable. Please check Discord for updates.', true);
         }
+    }
+
+    async function fetchJsonWithFallback(urls, label) {
+        const errors = [];
+
+        for (const url of urls) {
+            try {
+                const response = await fetch(url, { cache: 'no-store' });
+                if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                errors.push(error);
+                console.warn(`Failed to load ${label} from ${url}`, error);
+            }
+        }
+
+        throw new Error(`Failed to load ${label} from all configured sources: ${errors.length} errors`);
     }
 
     function normalizeNewsItem(item, index) {
