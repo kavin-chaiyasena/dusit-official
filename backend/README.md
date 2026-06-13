@@ -25,11 +25,11 @@ The production deploy script syncs static files into the webroot and intentional
 backend/
 ```
 
-That means this folder is source documentation only until a backend runtime is explicitly designed.
+That means this folder is source documentation and local prototype code only until a backend runtime is explicitly designed.
 
 ## Phase 4 goal
 
-Phase 4 is read-only backend design.
+Phase 4 is read-only backend design and local-only backend prototyping.
 
 Allowed first targets:
 
@@ -48,6 +48,38 @@ whitelist changes
 question editor writes
 admin settings writes
 ```
+
+## Local prototype
+
+`backend/app.py` is a dependency-free Python prototype. It serves read-only API responses from the existing static JSON files.
+
+Run from the repository root:
+
+```bash
+python3 backend/app.py
+```
+
+Default bind address:
+
+```text
+127.0.0.1:8081
+```
+
+Local checks:
+
+```bash
+curl -s http://127.0.0.1:8081/api/health | python3 -m json.tool
+curl -s http://127.0.0.1:8081/api/public/status | python3 -m json.tool
+curl -s http://127.0.0.1:8081/api/public/news | python3 -m json.tool
+```
+
+Run smoke tests:
+
+```bash
+python3 -m unittest backend/test_app.py
+```
+
+This local prototype must not be exposed publicly until a service file, Nginx route, logs, health checks, and rollback path are ready.
 
 ## Recommended architecture
 
@@ -96,6 +128,9 @@ Minimum fields:
 2. Keep `data/status.json` as fallback.
 3. Build `/api/health` first.
 4. Build `/api/public/status` second.
-5. Point frontend to the API only after the API is stable.
-6. Add protected read-only admin endpoints later.
-7. Add write actions only after authentication, authorization, rate limits, audit logs, and rollback are designed.
+5. Test the backend locally only.
+6. Add a systemd service only after local tests pass.
+7. Add Nginx `/api` routing only after the service is stable.
+8. Point frontend to the API only after the API is stable.
+9. Add protected read-only admin endpoints later.
+10. Add write actions only after authentication, authorization, rate limits, audit logs, and rollback are designed.
