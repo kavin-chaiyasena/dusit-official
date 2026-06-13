@@ -135,14 +135,35 @@ jobs:
             fi
           }
 
+          check_json() {
+            local url="$1"
+            curl -ksS "$url" | python3 -m json.tool >/dev/null
+            echo "$url -> valid JSON"
+          }
+
           check_url "$PUBLIC_ORIGIN/" "200"
           check_url "$PUBLIC_ORIGIN/js/main.js" "200"
           check_url "$PUBLIC_ORIGIN/css/style.css" "200"
           check_url "$PUBLIC_ORIGIN/data/news.json" "200"
           check_url "$PUBLIC_ORIGIN/data/status.json" "200"
+          check_url "$PUBLIC_ORIGIN/api/health" "200"
+          check_url "$PUBLIC_ORIGIN/api/public/status" "200"
+          check_url "$PUBLIC_ORIGIN/api/public/news" "200"
+          check_url "$PUBLIC_ORIGIN/api/nope" "404"
           check_url "$PUBLIC_ORIGIN/resourcepacks/dusit-java-merged-mtv-jext-qa-f3c88bfe.zip" "200"
           check_url "$PUBLIC_ORIGIN/.git/HEAD" "404"
           check_url "$PUBLIC_ORIGIN/.github/workflows/deploy.yml" "404"
           check_url "$PUBLIC_ORIGIN/.gitignore" "404"
+
+          check_json "$PUBLIC_ORIGIN/api/health"
+          check_json "$PUBLIC_ORIGIN/api/public/status"
+          check_json "$PUBLIC_ORIGIN/api/public/news"
+
+          post_code="$(curl -ksS -X POST -o /dev/null -w '%{http_code}' "$PUBLIC_ORIGIN/api/health")"
+          echo "$PUBLIC_ORIGIN/api/health POST -> $post_code"
+          if [ "$post_code" != "405" ]; then
+            echo "Expected 405 for POST /api/health, got $post_code"
+            exit 1
+          fi
 
           echo "Public HTTP verification passed."
