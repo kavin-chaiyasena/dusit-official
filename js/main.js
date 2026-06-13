@@ -1,9 +1,19 @@
 document.addEventListener('DOMContentLoaded', () => {
     const newsContainer = document.getElementById('news-container');
+    const statusContainer = document.getElementById('status-container');
     const NEWS_REFRESH_MS = 5 * 60 * 1000;
+    const STATUS_REFRESH_MS = 60 * 1000;
     const NEWS_PREVIEW_LENGTH = 100;
 
-    if (!newsContainer) return;
+    if (newsContainer) {
+        fetchNews();
+        setInterval(fetchNews, NEWS_REFRESH_MS);
+    }
+
+    if (statusContainer) {
+        fetchStatus();
+        setInterval(fetchStatus, STATUS_REFRESH_MS);
+    }
 
     async function fetchNews() {
         try {
@@ -24,7 +34,22 @@ document.addEventListener('DOMContentLoaded', () => {
             renderNews(news);
         } catch (error) {
             console.error('Error loading news:', error);
-            renderStatusMessage('Error loading news. Please try again later.', true);
+            renderContainerMessage(newsContainer, 'Error loading news. Please try again later.', true);
+        }
+    }
+
+    async function fetchStatus() {
+        try {
+            const response = await fetch('data/status.json', { cache: 'no-store' });
+            if (!response.ok) throw new Error('Failed to fetch status');
+
+            const rawStatus = await response.json();
+            const status = normalizeStatus(rawStatus);
+
+            renderStatus(status);
+        } catch (error) {
+            console.error('Error loading status:', error);
+            renderContainerMessage(statusContainer, 'Status snapshot is unavailable. Please check Discord for updates.', true);
         }
     }
 
@@ -39,17 +64,63 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    function normalizeStatus(data) {
+        const services = data && Array.isArray(data.services)
+            ? data.services.map(normalizeService).filter(service => service.label)
+            : [];
+
+        return {
+            summary: data && data.summary ? String(data.summary) : 'Status unavailable',
+            updatedAt: data && data.updated_at ? String(data.updated_at) : '',
+            note: data && data.note ? String(data.note) : '',
+            services
+        };
+    }
+
+    function normalizeService(service, index) {
+        const id = service && service.id !== undefined ? String(service.id) : String(index + 1);
+        const status = service && service.status ? String(service.status) : 'unknown';
+
+        return {
+            id: id.replace(/[^a-zA-Z0-9_-]/g, '-'),
+            label: service && service.label ? String(service.label) : 'Unnamed service',
+            status,
+            statusKey: getStatusKey(status),
+            detail: service && service.detail ? String(service.detail) : ''
+        };
+    }
+
     function renderNews(news) {
         clearNode(newsContainer);
 
         if (news.length === 0) {
-            renderStatusMessage('No news available at this time.');
+            renderContainerMessage(newsContainer, 'No news available at this time.');
             return;
         }
 
         const fragment = document.createDocumentFragment();
         news.forEach(item => fragment.appendChild(createNewsCard(item)));
         newsContainer.appendChild(fragment);
+    }
+
+    function renderStatus(status) {
+        clearNode(statusContainer);
+
+        const fragment = document.createDocumentFragment();
+        fragment.appendChild(createStatusSummary(status));
+
+        if (status.services.length === 0) {
+            const message = createContainerMessage('No public status entries are available yet.');
+            fragment.appendChild(message);
+        } else {
+            status.services.forEach(service => fragment.appendChild(createServiceCard(service)));
+        }
+
+        if (status.note) {
+            fragment.appendChild(createStatusNote(status.note));
+        }
+
+        statusContainer.appendChild(fragment);
     }
 
     function createNewsCard(item) {
@@ -86,6 +157,73 @@ document.addEventListener('DOMContentLoaded', () => {
         return article;
     }
 
+    function createStatusSummary(status) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'status-summary';
+
+        const content = document.createElement('div');
+
+        const eyebrow = document.createElement('div');
+        eyebrow.className = 'timeline-date';
+        eyebrow.textContent = 'Current Snapshot';
+
+        const title = document.createElement('h3');
+        title.textContent = status.summary;
+
+        const text = document.createElement('p');
+        text.textContent = 'This is a public-safe status view. Private infrastructure details are intentionally not shown.';
+
+        content.append(eyebrow, title, text);
+
+        const updated = document.createElement('div');
+        updated.className = 'status-updated';
+        updated.textContent = status.updatedAt
+            ? `Updated ${formatDateTime(status.updatedAt)}`
+            : 'Update time unavailable';
+
+        wrapper.append(content, updated);
+        return wrapper;
+    }
+
+    function createServiceCard(service) {
+        const article = document.createElement('article');
+        article.className = `service-card service-card--${service.statusKey}`;
+        article.id = `service-${service.id}`;
+
+        const badge = document.createElement('div');
+        badge.className = 'status-badge';
+
+        const dot = document.createElement('span');
+        dot.className = 'status-dot';
+        dot.setAttribute('aria-hidden', 'true');
+
+        const label = document.createElement('span');
+        label.textContent = service.status;
+
+        badge.append(dot, label);
+
+        const title = document.createElement('h3');
+        title.textContent = service.label;
+
+        const detail = document.createElement('p');
+        detail.className = 'service-detail';
+        detail.textContent = service.detail || 'No public detail is available for this service.';
+
+        article.append(badge, title, detail);
+        return article;
+    }
+
+    function createStatusNote(note) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'status-note';
+
+        const text = document.createElement('p');
+        text.textContent = note;
+
+        wrapper.appendChild(text);
+        return wrapper;
+    }
+
     function toggleNews(card, button) {
         const isExpanded = card.classList.toggle('expanded');
         button.textContent = isExpanded ? 'Show Less' : 'Read More';
@@ -98,9 +236,13 @@ document.addEventListener('DOMContentLoaded', () => {
             : content;
     }
 
-    function renderStatusMessage(message, isError = false) {
-        clearNode(newsContainer);
+    function renderContainerMessage(container, message, isError = false) {
+        if (!container) return;
+        clearNode(container);
+        container.appendChild(createContainerMessage(message, isError));
+    }
 
+    function createContainerMessage(message, isError = false) {
         const wrapper = document.createElement('div');
         wrapper.className = isError
             ? 'status-message status-message--error'
@@ -110,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
         text.textContent = message;
 
         wrapper.appendChild(text);
-        newsContainer.appendChild(wrapper);
+        return wrapper;
     }
 
     function clearNode(node) {
@@ -132,8 +274,25 @@ document.addEventListener('DOMContentLoaded', () => {
         return new Date(value).toLocaleDateString('en-US', options);
     }
 
-    fetchNews();
-    setInterval(fetchNews, NEWS_REFRESH_MS);
+    function formatDateTime(dateString) {
+        const value = getDateValue(dateString);
+        if (!value) return 'time unavailable';
+
+        const options = {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        };
+        return new Date(value).toLocaleString('en-US', options);
+    }
+
+    function getStatusKey(status) {
+        const normalized = String(status).toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+        const allowed = ['online', 'open', 'degraded', 'maintenance', 'offline', 'unknown'];
+        return allowed.includes(normalized) ? normalized : 'unknown';
+    }
 
     const observerOptions = {
         threshold: 0.1
