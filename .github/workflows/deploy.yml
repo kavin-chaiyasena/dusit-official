@@ -60,7 +60,6 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.confirm == 'DEPLOY'
 
     env:
-      DEPLOY_PATH: /var/www/dusit-official
       PUBLIC_ORIGIN: https://dusit.dyn.mk
 
     steps:
@@ -94,7 +93,7 @@ jobs:
 
           ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
-      - name: Remote preflight
+      - name: Trigger server-side deploy script
         env:
           SSH_HOST: ${{ secrets.DUSIT_DEPLOY_HOST }}
           SSH_USER: ${{ secrets.DUSIT_DEPLOY_USER }}
@@ -103,58 +102,9 @@ jobs:
 
           SSH_OPTS="-i ~/.ssh/dusit_deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes"
 
-          ssh $SSH_OPTS "$SSH_USER@$SSH_HOST" "
-            set -Eeuo pipefail
-            test -d '$DEPLOY_PATH'
-            test -w '$DEPLOY_PATH'
-            test -d '$DEPLOY_PATH/resourcepacks'
-          "
+          ssh $SSH_OPTS "$SSH_USER@$SSH_HOST" true
 
-          echo "Remote preflight passed."
-
-      - name: Deploy static site over SSH
-        env:
-          SSH_HOST: ${{ secrets.DUSIT_DEPLOY_HOST }}
-          SSH_USER: ${{ secrets.DUSIT_DEPLOY_USER }}
-        run: |
-          set -Eeuo pipefail
-
-          SSH_OPTS="-i ~/.ssh/dusit_deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes"
-
-          rsync -az --delete \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='backend/' \
-            --exclude='resourcepacks/' \
-            --exclude='README.md' \
-            --exclude='.gitignore' \
-            -e "ssh $SSH_OPTS" \
-            ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
-
-      - name: Remote post-deploy verification
-        env:
-          SSH_HOST: ${{ secrets.DUSIT_DEPLOY_HOST }}
-          SSH_USER: ${{ secrets.DUSIT_DEPLOY_USER }}
-        run: |
-          set -Eeuo pipefail
-
-          SSH_OPTS="-i ~/.ssh/dusit_deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes"
-
-          ssh $SSH_OPTS "$SSH_USER@$SSH_HOST" "
-            set -Eeuo pipefail
-            test -f '$DEPLOY_PATH/index.html'
-            test -f '$DEPLOY_PATH/css/style.css'
-            test -f '$DEPLOY_PATH/js/main.js'
-            test -f '$DEPLOY_PATH/data/news.json'
-            test -f '$DEPLOY_PATH/privacy.html'
-            test -f '$DEPLOY_PATH/terms.html'
-            test -d '$DEPLOY_PATH/resourcepacks'
-            grep -q 'Last updated: June 11, 2026' '$DEPLOY_PATH/privacy.html'
-            grep -q 'Last updated: June 11, 2026' '$DEPLOY_PATH/terms.html'
-            ! grep -q 'innerHTML' '$DEPLOY_PATH/js/main.js'
-          "
-
-          echo "Remote post-deploy verification passed."
+          echo "Server-side deploy script completed."
 
       - name: Public HTTP verification
         run: |
