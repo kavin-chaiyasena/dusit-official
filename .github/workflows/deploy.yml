@@ -5,22 +5,76 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type DEPLOY to run a manual production deploy."
+        required: true
+        default: "DRY_RUN"
+        type: choice
+        options:
+          - DRY_RUN
+          - DEPLOY
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dusit-official-production-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Deploy to OCI server
+    name: Deploy static site to OCI server
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name == 'push' || inputs.confirm == 'DEPLOY'
+
+    env:
+      DEPLOY_PATH: /var/www/dusit-official
+      PUBLIC_ORIGIN: https://dusit.dyn.mk
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Deploy static site over SSH
+      - name: Preflight repository files
+        run: |
+          set -Eeuo pipefail
+
+          test -f index.html
+          test -f css/style.css
+          test -f js/main.js
+          test -f data/news.json
+          test -f privacy.html
+          test -f terms.html
+
+          if grep -R --line-number --include='*.js' 'innerHTML' js/; then
+            echo "Unsafe innerHTML usage found in public JS."
+            exit 1
+          fi
+
+          python3 -m json.tool data/news.json >/dev/null
+
+          echo "Repository preflight passed."
+
+      - name: Preflight deploy secrets
         env:
           SSH_HOST: ${{ secrets.DUSIT_DEPLOY_HOST }}
           SSH_USER: ${{ secrets.DUSIT_DEPLOY_USER }}
           SSH_KEY: ${{ secrets.DUSIT_DEPLOY_SSH_KEY }}
-          DEPLOY_PATH: /var/www/dusit-official
+        run: |
+          set -Eeuo pipefail
+
+          test -n "${SSH_HOST:-}" || { echo "Missing secret: DUSIT_DEPLOY_HOST"; exit 1; }
+          test -n "${SSH_USER:-}" || { echo "Missing secret: DUSIT_DEPLOY_USER"; exit 1; }
+          test -n "${SSH_KEY:-}" || { echo "Missing secret: DUSIT_DEPLOY_SSH_KEY"; exit 1; }
+
+          echo "Deploy secrets are present."
+
+      - name: Prepare SSH
+        env:
+          SSH_HOST: ${{ secrets.DUSIT_DEPLOY_HOST }}
+          SSH_KEY: ${{ secrets.DUSIT_DEPLOY_SSH_KEY }}
         run: |
           set -Eeuo pipefail
 
@@ -30,9 +84,32 @@ jobs:
 
           ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
-          SSH_OPTS="-i ~/.ssh/dusit_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+      - name: Remote preflight
+        env:
+          SSH_HOST: ${{ secrets.DUSIT_DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DUSIT_DEPLOY_USER }}
+        run: |
+          set -Eeuo pipefail
 
-          ssh $SSH_OPTS "$SSH_USER@$SSH_HOST" "mkdir -p '$DEPLOY_PATH'"
+          SSH_OPTS="-i ~/.ssh/dusit_deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes"
+
+          ssh $SSH_OPTS "$SSH_USER@$SSH_HOST" "
+            set -Eeuo pipefail
+            test -d '$DEPLOY_PATH'
+            test -w '$DEPLOY_PATH'
+            test -d '$DEPLOY_PATH/resourcepacks'
+          "
+
+          echo "Remote preflight passed."
+
+      - name: Deploy static site over SSH
+        env:
+          SSH_HOST: ${{ secrets.DUSIT_DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DUSIT_DEPLOY_USER }}
+        run: |
+          set -Eeuo pipefail
+
+          SSH_OPTS="-i ~/.ssh/dusit_deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes"
 
           rsync -az --delete \
             --exclude='.git/' \
@@ -43,3 +120,55 @@ jobs:
             --exclude='.gitignore' \
             -e "ssh $SSH_OPTS" \
             ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+
+      - name: Remote post-deploy verification
+        env:
+          SSH_HOST: ${{ secrets.DUSIT_DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DUSIT_DEPLOY_USER }}
+        run: |
+          set -Eeuo pipefail
+
+          SSH_OPTS="-i ~/.ssh/dusit_deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes"
+
+          ssh $SSH_OPTS "$SSH_USER@$SSH_HOST" "
+            set -Eeuo pipefail
+            test -f '$DEPLOY_PATH/index.html'
+            test -f '$DEPLOY_PATH/css/style.css'
+            test -f '$DEPLOY_PATH/js/main.js'
+            test -f '$DEPLOY_PATH/data/news.json'
+            test -f '$DEPLOY_PATH/privacy.html'
+            test -f '$DEPLOY_PATH/terms.html'
+            test -d '$DEPLOY_PATH/resourcepacks'
+            grep -q 'Last updated: June 11, 2026' '$DEPLOY_PATH/privacy.html'
+            grep -q 'Last updated: June 11, 2026' '$DEPLOY_PATH/terms.html'
+            ! grep -q 'innerHTML' '$DEPLOY_PATH/js/main.js'
+          "
+
+          echo "Remote post-deploy verification passed."
+
+      - name: Public HTTP verification
+        run: |
+          set -Eeuo pipefail
+
+          check_url() {
+            local url="$1"
+            local expected="$2"
+            local code
+            code="$(curl -ksS -o /dev/null -w '%{http_code}' "$url")"
+            printf '%s -> %s\n' "$url" "$code"
+            if [ "$code" != "$expected" ]; then
+              echo "Expected $expected for $url, got $code"
+              exit 1
+            fi
+          }
+
+          check_url "$PUBLIC_ORIGIN/" "200"
+          check_url "$PUBLIC_ORIGIN/js/main.js" "200"
+          check_url "$PUBLIC_ORIGIN/css/style.css" "200"
+          check_url "$PUBLIC_ORIGIN/data/news.json" "200"
+          check_url "$PUBLIC_ORIGIN/resourcepacks/dusit-java-merged-mtv-jext-qa-f3c88bfe.zip" "200"
+          check_url "$PUBLIC_ORIGIN/.git/HEAD" "404"
+          check_url "$PUBLIC_ORIGIN/.github/workflows/deploy.yml" "404"
+          check_url "$PUBLIC_ORIGIN/.gitignore" "404"
+
+          echo "Public HTTP verification passed."
