@@ -148,6 +148,11 @@ nav .logo {
     letter-spacing: 0.1px;
 }
 
+.logo-link {
+    color: inherit;
+    text-decoration: none;
+}
+
 /* Hero */
 .hero {
     background-color: #161616;
@@ -233,7 +238,8 @@ nav .logo {
 }
 
 .service-card--degraded,
-.service-card--maintenance {
+.service-card--maintenance,
+.service-card--stale {
     border-top-color: var(--cds-support-warning);
 }
 
@@ -265,7 +271,8 @@ nav .logo {
 }
 
 .service-card--degraded .status-dot,
-.service-card--maintenance .status-dot {
+.service-card--maintenance .status-dot,
+.service-card--stale .status-dot {
     background-color: var(--cds-support-warning);
 }
 
@@ -423,6 +430,11 @@ nav .logo {
 
 /* Animations & Transitions */
 .fade-in-section {
+    opacity: 1;
+    transform: none;
+}
+
+.motion-enabled .fade-in-section {
     opacity: 0;
     transform: translateY(20px);
     transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), 
@@ -430,17 +442,26 @@ nav .logo {
     will-change: opacity, transform;
 }
 
-.fade-in-section.is-visible {
+.motion-enabled .fade-in-section.is-visible {
     opacity: 1;
     transform: translateY(0);
 }
 
 /* Skeleton */
 .skeleton {
+    display: none;
     background: linear-gradient(90deg, #f4f4f4 25%, #e0e0e0 50%, #f4f4f4 75%);
     background-size: 200% 100%;
     animation: loading 1.5s infinite;
     height: 150px;
+}
+
+.js-enabled .skeleton {
+    display: block;
+}
+
+.js-enabled .js-fallback {
+    display: none;
 }
 
 @keyframes loading {
@@ -460,6 +481,31 @@ footer .container {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
+}
+
+.footer-link {
+    color: inherit;
+}
+
+.footer-link-spaced {
+    margin-right: var(--cds-spacing-05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+    .fade-in-section,
+    .motion-enabled .fade-in-section {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 /* Responsive */

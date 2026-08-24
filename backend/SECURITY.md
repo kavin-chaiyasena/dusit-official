@@ -1,6 +1,6 @@
 # Backend Security Boundaries
 
-The current website is static and low-risk by default. A backend increases attack surface, so the first backend release must be read-only.
+The public frontend is static and the deployed backend is deliberately read-only. Any additional backend capability increases attack surface and must preserve this boundary.
 
 ## Baseline rule
 
@@ -40,7 +40,7 @@ approval answers
 
 ## Admin endpoints
 
-Admin endpoints are not part of the first backend release.
+Admin endpoints are not part of the deployed public backend.
 
 Before any admin endpoint is deployed, require:
 
@@ -62,9 +62,9 @@ manual recovery path
 explicit operator confirmation for sensitive actions
 ```
 
-## Read-only first
+## Deployed read-only surface
 
-Recommended first release:
+The only approved public API routes are:
 
 ```text
 /api/health
@@ -72,7 +72,7 @@ Recommended first release:
 /api/public/news
 ```
 
-Recommended later release:
+Possible later protected routes:
 
 ```text
 /api/admin/approval-summary
@@ -83,6 +83,6 @@ Write actions such as approvals, rejections, role grants, and whitelist changes 
 
 ## Deployment boundary
 
-This `backend/` folder is not currently deployed. It is intentionally excluded from the static website deploy path.
+This `backend/` folder is intentionally excluded from the static website deploy path. Backend source is deployed separately as `dusit-web-backend.service` and is exposed only through exact Nginx routes.
 
-When a backend becomes real, deploy it as a separate service with its own logs, health check, rollback path, and Nginx route.
+Keep its logs, health check, rollback path, service account, and Nginx routing separate from the public webroot.

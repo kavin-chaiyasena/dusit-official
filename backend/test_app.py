@@ -47,6 +47,8 @@ class BackendSmokeTest(unittest.TestCase):
     def test_public_status(self) -> None:
         payload = self.fetch_json("/api/public/status")
         self.assertIn("summary", payload)
+        self.assertEqual(payload["mode"], "manual_snapshot")
+        self.assertGreaterEqual(payload["stale_after_seconds"], 60)
         self.assertIn("services", payload)
         self.assertIsInstance(payload["services"], list)
 
