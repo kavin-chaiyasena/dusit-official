@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -60,7 +60,11 @@ def validate_status() -> None:
         raise ValueError("status.json must contain an object")
 
     updated_at = require_text(status.get("updated_at"), "status.updated_at")
-    datetime.fromisoformat(updated_at.replace("Z", "+00:00"))
+    updated_at_value = datetime.fromisoformat(updated_at.replace("Z", "+00:00"))
+    if updated_at_value.tzinfo is None:
+        raise ValueError("status.updated_at must include a timezone")
+    if updated_at_value > datetime.now(timezone.utc) + timedelta(minutes=5):
+        raise ValueError("status.updated_at must not be more than five minutes in the future")
     require_text(status.get("summary"), "status.summary")
 
     mode = require_text(status.get("mode"), "status.mode")

@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const STATUS_REFRESH_MS = 60 * 1000;
     const NEWS_PREVIEW_LENGTH = 100;
     const DEFAULT_STALE_AFTER_SECONDS = 24 * 60 * 60;
+    const MAX_FUTURE_CLOCK_SKEW_MS = 5 * 60 * 1000;
     const NEWS_ENDPOINTS = ['/api/public/news', 'data/news.json'];
     const STATUS_ENDPOINTS = ['/api/public/status', 'data/status.json'];
 
@@ -87,8 +88,10 @@ document.addEventListener('DOMContentLoaded', () => {
             ? configuredStaleAfter
             : DEFAULT_STALE_AFTER_SECONDS;
         const updatedAtValue = getDateValue(updatedAt);
+        const snapshotAgeMs = Date.now() - updatedAtValue;
         const isStale = !updatedAtValue
-            || Date.now() - updatedAtValue > staleAfterSeconds * 1000;
+            || snapshotAgeMs < -MAX_FUTURE_CLOCK_SKEW_MS
+            || snapshotAgeMs > staleAfterSeconds * 1000;
         const services = data && Array.isArray(data.services)
             ? data.services.map(normalizeService).filter(service => service.label)
             : [];
