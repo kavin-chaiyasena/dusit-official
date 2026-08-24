@@ -20,7 +20,7 @@
             <p>A student-run Minecraft build server in Thailand focusing on collaboration, creativity, and architecture builds.</p>
             <div class="hero-actions">
                 <a href="https://discord.gg/94epvq7u9U" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Join Discord</a>
-                <a href="#status" class="btn btn-secondary">Server Status</a>
+                <a href="#status" class="btn btn-secondary">Status Snapshot</a>
                 <a href="#news" class="btn btn-secondary">Latest News</a>
             </div>
         </div>
@@ -50,12 +50,16 @@
         <div class="container">
             <div class="section-heading">
                 <div>
-                    <h2>Server Status</h2>
-                    <p class="section-lede">Public-safe service snapshot for the website, Minecraft access, and Discord applications.</p>
+                    <h2>Server Status Snapshot</h2>
+                    <p class="section-lede">Public-safe published information, clearly marked when it is too old to verify current availability.</p>
                 </div>
                 <a href="#join" class="btn btn-secondary compact-link">How to Join</a>
             </div>
             <div id="status-container" class="status-grid">
+                <div class="status-message js-fallback">
+                    <p>Interactive status requires JavaScript. You can still read the latest published snapshot directly.</p>
+                    <a href="data/status.json">Open status snapshot</a>
+                </div>
                 <div class="skeleton"></div>
                 <div class="skeleton"></div>
                 <div class="skeleton"></div>
@@ -122,7 +126,10 @@
         <div class="container">
             <h2>Latest News</h2>
             <div id="news-container">
-                <!-- Skeletons will be replaced by JS -->
+                <div class="status-message js-fallback">
+                    <p>Interactive news requires JavaScript. You can still read the public news data directly.</p>
+                    <a href="data/news.json">Open public news</a>
+                </div>
                 <div class="skeleton"></div>
                 <div class="skeleton"></div>
                 <div class="skeleton"></div>
@@ -134,10 +141,10 @@
         <div class="container">
             <div>
                 <h3>Dusitchintana Minecraft Server</h3>
-                <p>Thailand 🇹🇭 | <a href="https://discord.gg/94epvq7u9U" target="_blank" rel="noopener noreferrer" style="color: inherit;">Discord Invite</a></p>
+                <p>Thailand 🇹🇭 | <a href="https://discord.gg/94epvq7u9U" target="_blank" rel="noopener noreferrer" class="footer-link">Discord Invite</a></p>
                 <p>
-                    <a href="privacy.html" style="color: inherit; margin-right: 1rem;">Privacy Policy</a>
-                    <a href="terms.html" style="color: inherit;">Terms of Service</a>
+                    <a href="privacy.html" class="footer-link footer-link-spaced">Privacy Policy</a>
+                    <a href="terms.html" class="footer-link">Terms of Service</a>
                 </p>
                 <p>&copy; 2026 Dusitchintana. All rights reserved.</p>
             </div>

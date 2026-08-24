@@ -11,6 +11,7 @@ Group=dusit-web-backend
 WorkingDirectory=/opt/dusit-web-backend/current
 Environment=DUSIT_BACKEND_HOST=127.0.0.1
 Environment=DUSIT_BACKEND_PORT=8081
+Environment=DUSIT_PUBLIC_DATA_DIR=/var/www/dusit-official/data
 ExecStart=/usr/bin/python3 /opt/dusit-web-backend/current/backend/app.py
 Restart=on-failure
 RestartSec=5
@@ -19,6 +20,7 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadOnlyPaths=/opt/dusit-web-backend/current
+ReadOnlyPaths=/var/www/dusit-official/data
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 LockPersonality=true
 MemoryDenyWriteExecute=true

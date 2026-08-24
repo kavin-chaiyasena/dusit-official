@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       confirm:
@@ -43,14 +46,20 @@ jobs:
           test -f data/status.json
           test -f privacy.html
           test -f terms.html
+          test -f backend/validate_public_data.py
 
           if grep -R --line-number --include='*.js' 'innerHTML' js/; then
             echo "Unsafe innerHTML usage found in public JS."
             exit 1
           fi
 
-          python3 -m json.tool data/news.json >/dev/null
-          python3 -m json.tool data/status.json >/dev/null
+          if grep -R --line-number 'style=' index.html privacy.html terms.html; then
+            echo "Inline style attribute found; the production CSP does not allow inline styles."
+            exit 1
+          fi
+
+          node --check js/main.js
+          python3 backend/validate_public_data.py
 
           echo "Repository preflight passed."
 
@@ -60,7 +69,7 @@ jobs:
 
           test -f backend/app.py
           test -f backend/test_app.py
-          python3 -m py_compile backend/app.py backend/test_app.py
+          python3 -m py_compile backend/app.py backend/test_app.py backend/validate_public_data.py
           python3 -m unittest backend/test_app.py
 
           echo "Backend prototype preflight passed."

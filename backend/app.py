@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Read-only local backend prototype for the Dusitchintana website.
+"""Read-only public backend for the Dusitchintana website.
 
-This service is intentionally small and dependency-free. It is not wired into
-production Nginx yet. The first goal is to prove a safe read-only API shape that
-matches the existing static JSON files.
+The service is intentionally small and dependency-free. Production Nginx
+exposes only the approved public routes and keeps the process bound to localhost.
 """
 
 from __future__ import annotations
@@ -18,7 +17,9 @@ from typing import Any
 from urllib.parse import urlparse
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = REPO_ROOT / "data"
+DATA_DIR = Path(
+    os.environ.get("DUSIT_PUBLIC_DATA_DIR", str(REPO_ROOT / "data"))
+).resolve()
 
 PUBLIC_JSON_ROUTES = {
     "/api/public/status": DATA_DIR / "status.json",

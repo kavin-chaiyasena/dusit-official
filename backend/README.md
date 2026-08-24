@@ -1,37 +1,23 @@
-# Dusitchintana Backend Plan
+# Dusitchintana Read-only Backend
 
-This folder is a planning scaffold for a future Dusitchintana website backend.
+This folder contains the source, contract, tests, and service template for the public read-only backend currently used by the Dusitchintana website.
 
-The current production website remains a static site. The frontend already reads public JSON files such as:
+## Production boundary
 
-```text
-data/news.json
-data/status.json
-```
-
-The next backend step should keep that same public-safe shape, but generate or serve the data from a controlled backend service.
-
-## Current production boundary
-
-The production webroot is:
+The static frontend is served from:
 
 ```text
 /var/www/dusit-official
 ```
 
-The production deploy script syncs static files into the webroot and intentionally excludes this folder:
+The backend runs separately as:
 
 ```text
-backend/
+dusit-web-backend.service
+127.0.0.1:8081
 ```
 
-That means this folder is source documentation and local prototype code only until a backend runtime is explicitly designed.
-
-## Phase 4 goal
-
-Phase 4 is read-only backend design and local-only backend prototyping.
-
-Allowed first targets:
+Nginx exposes only these exact public routes:
 
 ```text
 /api/health
@@ -39,33 +25,39 @@ Allowed first targets:
 /api/public/news
 ```
 
-Not allowed in the first backend release:
+All other `/api/` routes return `404`. Non-GET/HEAD requests to approved routes return `405` at Nginx.
+
+The static deploy excludes `backend/`. Backend source and service configuration therefore require their own controlled deployment and verification; a normal static-site deploy must not silently replace the running backend.
+
+## Public data source
+
+`backend/app.py` reads public JSON from `DUSIT_PUBLIC_DATA_DIR` when configured. Production should use:
 
 ```text
-approve/reject actions
-role changes
-whitelist changes
-question editor writes
-admin settings writes
+DUSIT_PUBLIC_DATA_DIR=/var/www/dusit-official/data
 ```
 
-## Local prototype
+This keeps `/api/public/status`, `/api/public/news`, and the frontend's static fallback on one deployed data source. Local development defaults to the repository `data/` directory.
 
-`backend/app.py` is a dependency-free Python prototype. It serves read-only API responses from the existing static JSON files.
+`data/status.json` is currently a manual snapshot, not live monitoring. The frontend marks it unverified after its configured freshness window expires.
 
-Run from the repository root:
+## Local run and tests
+
+From the repository root:
 
 ```bash
+python3 backend/validate_public_data.py
+python3 -m unittest backend/test_app.py
 python3 backend/app.py
 ```
 
-Default bind address:
+Default local address:
 
 ```text
-127.0.0.1:8081
+http://127.0.0.1:8081
 ```
 
-Local checks:
+Useful checks:
 
 ```bash
 curl -s http://127.0.0.1:8081/api/health | python3 -m json.tool
@@ -73,64 +65,8 @@ curl -s http://127.0.0.1:8081/api/public/status | python3 -m json.tool
 curl -s http://127.0.0.1:8081/api/public/news | python3 -m json.tool
 ```
 
-Run smoke tests:
+## Write boundary
 
-```bash
-python3 -m unittest backend/test_app.py
-```
+The public backend must remain read-only. Do not add approval, rejection, role, whitelist, question-editor, or settings writes here.
 
-This local prototype must not be exposed publicly until a service file, Nginx route, logs, health checks, and rollback path are ready.
-
-## Recommended architecture
-
-```text
-Static frontend
-  -> fetch public JSON or read-only API
-Backend service
-  -> read-only public-safe checks first
-Server-side data sources
-```
-
-The backend should be a separate service, not mixed into the static webroot.
-
-Suggested future service name:
-
-```text
-dusit-web-backend.service
-```
-
-Suggested future Nginx route:
-
-```text
-/api/ -> localhost backend service
-```
-
-Do not add that route until the backend service, auth model, deployment path, logs, and rollback plan are ready.
-
-## Public status contract
-
-The current static `data/status.json` shape is the baseline public contract. A backend `/api/public/status` should return compatible public-safe data so the frontend can migrate without a redesign.
-
-Minimum fields:
-
-```json
-{
-  "updated_at": "2026-06-13T14:40:00Z",
-  "summary": "Online",
-  "note": "Public-safe status snapshot.",
-  "services": []
-}
-```
-
-## Integration order
-
-1. Keep the current static site working.
-2. Keep `data/status.json` as fallback.
-3. Build `/api/health` first.
-4. Build `/api/public/status` second.
-5. Test the backend locally only.
-6. Add a systemd service only after local tests pass.
-7. Add Nginx `/api` routing only after the service is stable.
-8. Point frontend to the API only after the API is stable.
-9. Add protected read-only admin endpoints later.
-10. Add write actions only after authentication, authorization, rate limits, audit logs, and rollback are designed.
+Before any protected admin surface is deployed, require authentication, role-based authorization, rate limiting, audit logging, safe error handling, and a rollback procedure. Write actions additionally require CSRF protection or signed action tokens, idempotency where practical, and a manual recovery path.

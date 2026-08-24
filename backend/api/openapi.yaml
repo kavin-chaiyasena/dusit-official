@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Dusitchintana Public Website API
-  version: 0.2.0
-  description: Draft public read-only API contract for the Dusitchintana website.
+  version: 0.3.0
+  description: Public read-only API contract for the Dusitchintana website.
 servers:
   - url: https://dusit.dyn.mk
     description: Production website origin
@@ -60,6 +60,8 @@ components:
       required:
         - updated_at
         - summary
+        - mode
+        - stale_after_seconds
         - services
       properties:
         updated_at:
@@ -67,6 +69,15 @@ components:
           format: date-time
         summary:
           type: string
+        mode:
+          type: string
+          enum:
+            - manual_snapshot
+            - automated_snapshot
+            - live
+        stale_after_seconds:
+          type: integer
+          minimum: 60
         note:
           type: string
         services:

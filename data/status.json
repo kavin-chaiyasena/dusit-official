@@ -1,7 +1,9 @@
 {
   "updated_at": "2026-06-13T14:40:00Z",
-  "summary": "Online",
-  "note": "Public-safe status snapshot. This file is maintained manually until a read-only backend status API exists.",
+  "summary": "Last reported online",
+  "mode": "manual_snapshot",
+  "stale_after_seconds": 86400,
+  "note": "Manual public snapshot, not live monitoring. Entries become unverified when the snapshot is older than 24 hours.",
   "services": [
     {
       "id": "website",

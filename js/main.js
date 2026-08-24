@@ -1,9 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
+    document.documentElement.classList.add('js-enabled');
+
     const newsContainer = document.getElementById('news-container');
     const statusContainer = document.getElementById('status-container');
     const NEWS_REFRESH_MS = 5 * 60 * 1000;
     const STATUS_REFRESH_MS = 60 * 1000;
     const NEWS_PREVIEW_LENGTH = 100;
+    const DEFAULT_STALE_AFTER_SECONDS = 24 * 60 * 60;
+    const MAX_FUTURE_CLOCK_SKEW_MS = 5 * 60 * 1000;
     const NEWS_ENDPOINTS = ['/api/public/news', 'data/news.json'];
     const STATUS_ENDPOINTS = ['/api/public/status', 'data/status.json'];
 
@@ -78,13 +82,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function normalizeStatus(data) {
+        const updatedAt = data && data.updated_at ? String(data.updated_at) : '';
+        const configuredStaleAfter = Number(data && data.stale_after_seconds);
+        const staleAfterSeconds = Number.isFinite(configuredStaleAfter) && configuredStaleAfter >= 60
+            ? configuredStaleAfter
+            : DEFAULT_STALE_AFTER_SECONDS;
+        const updatedAtValue = getDateValue(updatedAt);
+        const snapshotAgeMs = Date.now() - updatedAtValue;
+        const isStale = !updatedAtValue
+            || snapshotAgeMs < -MAX_FUTURE_CLOCK_SKEW_MS
+            || snapshotAgeMs > staleAfterSeconds * 1000;
         const services = data && Array.isArray(data.services)
             ? data.services.map(normalizeService).filter(service => service.label)
             : [];
 
         return {
             summary: data && data.summary ? String(data.summary) : 'Status unavailable',
-            updatedAt: data && data.updated_at ? String(data.updated_at) : '',
+            mode: data && data.mode ? String(data.mode) : 'manual_snapshot',
+            updatedAt,
+            isStale,
             note: data && data.note ? String(data.note) : '',
             services
         };
@@ -126,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const message = createContainerMessage('No public status entries are available yet.');
             fragment.appendChild(message);
         } else {
-            status.services.forEach(service => fragment.appendChild(createServiceCard(service)));
+            status.services.forEach(service => fragment.appendChild(createServiceCard(service, status.isStale)));
         }
 
         if (status.note) {
@@ -178,29 +194,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const eyebrow = document.createElement('div');
         eyebrow.className = 'timeline-date';
-        eyebrow.textContent = 'Current Snapshot';
+        eyebrow.textContent = status.mode === 'manual_snapshot'
+            ? 'Manual Snapshot'
+            : 'Public Status Snapshot';
 
         const title = document.createElement('h3');
-        title.textContent = status.summary;
+        title.textContent = status.isStale
+            ? 'Status snapshot needs review'
+            : status.summary;
 
         const text = document.createElement('p');
-        text.textContent = 'This is a public-safe status view. Private infrastructure details are intentionally not shown.';
+        text.textContent = status.isStale
+            ? 'This is not live monitoring. The latest published snapshot is older than its freshness window, so the service entries below are unverified.'
+            : 'This public-safe snapshot was updated within its freshness window, but it is not a guarantee of current availability.';
 
         content.append(eyebrow, title, text);
 
         const updated = document.createElement('div');
         updated.className = 'status-updated';
         updated.textContent = status.updatedAt
-            ? `Updated ${formatDateTime(status.updatedAt)}`
+            ? `Last published ${formatDateTime(status.updatedAt)}${status.isStale ? ' — unverified' : ''}`
             : 'Update time unavailable';
 
         wrapper.append(content, updated);
         return wrapper;
     }
 
-    function createServiceCard(service) {
+    function createServiceCard(service, isStale) {
         const article = document.createElement('article');
-        article.className = `service-card service-card--${service.statusKey}`;
+        article.className = `service-card service-card--${isStale ? 'stale' : service.statusKey}`;
         article.id = `service-${service.id}`;
 
         const badge = document.createElement('div');
@@ -211,7 +233,9 @@ document.addEventListener('DOMContentLoaded', () => {
         dot.setAttribute('aria-hidden', 'true');
 
         const label = document.createElement('span');
-        label.textContent = service.status;
+        label.textContent = isStale
+            ? `Last reported: ${service.status}`
+            : service.status;
 
         badge.append(dot, label);
 
@@ -307,19 +331,23 @@ document.addEventListener('DOMContentLoaded', () => {
         return allowed.includes(normalized) ? normalized : 'unknown';
     }
 
-    const observerOptions = {
-        threshold: 0.1
-    };
+    const prefersReducedMotion = window.matchMedia
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-            }
+    if ('IntersectionObserver' in window && !prefersReducedMotion) {
+        document.documentElement.classList.add('motion-enabled');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in-section').forEach(section => {
+            observer.observe(section);
         });
-    }, observerOptions);
-
-    document.querySelectorAll('.fade-in-section').forEach(section => {
-        observer.observe(section);
-    });
+    }
 });
