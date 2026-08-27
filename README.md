@@ -109,7 +109,7 @@ DUSIT_DEPLOY_USER
 DUSIT_DEPLOY_SSH_KEY
 ```
 
-The workflow connects with a restricted deploy identity. The server-side deploy implementation is maintained in `kavin-chaiyasena/dusit-server-stack` as `ops/pelican/dusit-web-deploy`. It backs up the current webroot, clones the latest `main`, validates it, and syncs only public static files. Repository files and `backend/` are excluded from the public webroot.
+The workflow connects with the configured deploy identity and explicitly runs `sudo -n /usr/local/sbin/dusit-web-deploy`. A password prompt or a failed server-side deploy makes the workflow fail instead of reporting a false success. The deploy identity and sudo policy should be restricted to this exact command on the server. The server-side implementation is maintained in `kavin-chaiyasena/dusit-server-stack` as `ops/pelican/dusit-web-deploy`. It backs up the current webroot, clones the latest `main`, validates it, and syncs only public static files. Repository files and `backend/` are excluded from the public webroot.
 
 The backend runs separately as `dusit-web-backend.service` behind exact Nginx routes:
 
