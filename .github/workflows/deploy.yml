@@ -115,7 +115,7 @@ jobs:
 
           ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
-      - name: Trigger server-side deploy script
+      - name: Run server-side deploy script
         env:
           SSH_HOST: ${{ secrets.DUSIT_DEPLOY_HOST }}
           SSH_USER: ${{ secrets.DUSIT_DEPLOY_USER }}
@@ -124,9 +124,10 @@ jobs:
 
           SSH_OPTS="-i ~/.ssh/dusit_deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes"
 
-          ssh $SSH_OPTS "$SSH_USER@$SSH_HOST" true
+          ssh $SSH_OPTS "$SSH_USER@$SSH_HOST" \
+            'sudo -n /usr/local/sbin/dusit-web-deploy'
 
-          echo "Server-side deploy script completed."
+          echo "Server-side deploy script completed successfully."
 
       - name: Public HTTP verification
         run: |
