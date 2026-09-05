@@ -7,6 +7,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from app import validate_catalog
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = REPO_ROOT / "data"
@@ -103,6 +104,7 @@ def validate_status() -> None:
 def main() -> None:
     validate_news()
     validate_status()
+    validate_catalog(load_json("publications.json"))
     print("Public JSON validation passed.")
 
 

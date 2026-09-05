@@ -23,6 +23,9 @@ Nginx exposes only these exact public routes:
 /api/health
 /api/public/status
 /api/public/news
+/api/public/catalog
+/api/public/changelog
+/api/public/media/<publication_id>/<attachment_id>
 ```
 
 All other `/api/` routes return `404`. Non-GET/HEAD requests to approved routes return `405` at Nginx.
@@ -37,7 +40,13 @@ The static deploy excludes `backend/`. Backend source and service configuration 
 DUSIT_PUBLIC_DATA_DIR=/var/www/dusit-official/data
 ```
 
-This keeps `/api/public/status`, `/api/public/news`, and the frontend's static fallback on one deployed data source. Local development defaults to the repository `data/` directory.
+Status retains that data source. News/changelog instead read the approved runtime
+catalog from `DUSIT_PUBLICATIONS_ROOT=/var/lib/dusit-publications`, at
+`public/catalog.json`. Nginx's exact `/data/publications.json` alias reads the same
+atomic file; it must never point at a second writable news source. Media requests
+check current publication membership and read only hashed files under `media/`.
+The public process cannot access the bot's private source/audit database.
+Local development defaults to the empty `data/publications.json` seed.
 
 `data/status.json` is currently a manual snapshot, not live monitoring. The frontend marks it unverified after its configured freshness window expires.
 
@@ -47,7 +56,7 @@ From the repository root:
 
 ```bash
 python3 backend/validate_public_data.py
-python3 -m unittest backend/test_app.py
+python3 -m unittest discover -s backend -p 'test_*.py'
 python3 backend/app.py
 ```
 

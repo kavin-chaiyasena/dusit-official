@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dusitchintana | Student-run Minecraft Build Server</title>
-    <link rel="stylesheet" href="css/style.css?v=20260824-1">
+    <link rel="stylesheet" href="css/style.css?v=20260905-1">
 </head>
 <body>
     <nav>
         <div class="container">
-            <span class="logo">DUSITCHINTANA</span>
+            <a class="logo" href="index.html">DUSITCHINTANA</a>
+            <div class="nav-links"><a href="news.html">News</a><a href="changelog.html">Changelog</a></div>
         </div>
     </nav>
 
@@ -124,11 +125,11 @@
 
     <section id="news" class="fade-in-section">
         <div class="container">
-            <h2>Latest News</h2>
+            <div class="section-heading"><div><h2>Latest News</h2><p>ประกาศที่ผู้ดูแลเลือกเผยแพร่จาก Discord</p></div><a href="news.html" class="btn btn-secondary compact-link">All announcements →</a></div>
             <div id="news-container">
                 <div class="status-message js-fallback">
                     <p>Interactive news requires JavaScript. You can still read the public news data directly.</p>
-                    <a href="data/news.json">Open public news</a>
+                    <a href="data/publications.json">Open public news</a>
                 </div>
                 <div class="skeleton"></div>
                 <div class="skeleton"></div>
@@ -151,6 +152,7 @@
         </div>
     </footer>
 
-    <script src="js/main.js?v=20260824-1"></script>
+    <script src="js/main.js?v=20260905-1"></script>
+    <script src="js/publications.js?v=20260905-1"></script>
 </body>
 </html>

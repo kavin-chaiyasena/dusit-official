@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Dusitchintana Public Website API
-  version: 0.3.0
+  version: 0.4.0
   description: Public read-only API contract for the Dusitchintana website.
 servers:
   - url: https://dusit.dyn.mk
@@ -43,7 +43,7 @@ paths:
   /api/public/news:
     get:
       summary: Public news feed
-      description: Returns public news items compatible with data/news.json.
+      description: Active approved Discord publication snapshots, including blocks and selected media. Empty when no announcements are published.
       responses:
         '200':
           description: News list
@@ -53,6 +53,45 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/NewsItem'
+  /api/public/catalog:
+    get:
+      summary: Atomic approved news and changelog catalog
+      responses:
+        '200':
+          description: schema_version 1, generated_at, source_checked_at, sync_state, news and changelog arrays
+        '503':
+          description: Catalog missing or invalid; no stale data is served
+  /api/public/changelog:
+    get:
+      summary: Latest 500 public source and technical lifecycle events
+      responses:
+        '200':
+          description: Event array with type, components, status, evidence, occurred_at and optional commit/repository
+  /api/public/media/{publication_id}/{attachment_id}:
+    parameters:
+      - in: path
+        name: publication_id
+        required: true
+        schema: {type: string, pattern: '^[a-f0-9]{32}$'}
+      - in: path
+        name: attachment_id
+        required: true
+        schema: {type: string, pattern: '^[0-9]{1,24}$'}
+    get:
+      summary: Approved PDF/image, authorized against the current catalog
+      responses:
+        '200':
+          description: PDF download or PNG/JPEG bytes, no-store
+        '404':
+          description: Publication or attachment is not currently public
+        '503':
+          description: Catalog or media is unavailable or invalid
+    head:
+      summary: Same authorization and headers as GET, without response bytes
+      responses:
+        '200': {description: Approved media headers}
+        '404': {description: Not currently public}
+        '503': {description: Unavailable or invalid}
 components:
   schemas:
     PublicStatus:

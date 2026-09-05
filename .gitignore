@@ -18,6 +18,9 @@ Thumbs.db
 .htpasswd
 
 # Backups
+__pycache__/
+node_modules/
+runtime-publications/
 backup/
 backups/
 *.bak
