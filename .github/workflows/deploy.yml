@@ -53,15 +53,22 @@ jobs:
             exit 1
           fi
 
-          if grep -R --line-number 'style=' index.html privacy.html terms.html; then
+          if grep -R --line-number 'style=' index.html privacy.html terms.html news.html changelog.html; then
             echo "Inline style attribute found; the production CSP does not allow inline styles."
             exit 1
           fi
 
           node --check js/main.js
+          node --check js/publications.js
+          python3 -m unittest discover -s backend -p 'test_*.py' -v
           python3 backend/validate_public_data.py
 
           echo "Repository preflight passed."
+
+      - name: Test publication rendering
+        run: |
+          npm ci --prefix tests --no-audit --no-fund
+          node --test tests/publications.test.cjs
 
       - name: Preflight backend prototype
         run: |

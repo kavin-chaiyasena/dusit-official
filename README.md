@@ -5,7 +5,7 @@ Official website for the Dusitchintana student-run Minecraft build server.
 Production has two deliberately small layers:
 
 - A static public frontend served by Nginx.
-- A separate read-only Python backend for the three approved public API routes.
+- A separate read-only Python backend for the approved catalog, status and media routes.
 
 The current frontend is intentionally simple:
 
@@ -34,29 +34,16 @@ Keep the current IBM Carbon-inspired visual language:
 
 ## Editing news
 
-Public news is stored in:
+Publish through the Discord bot’s **Apps → Publish to website** action or `/news`
+commands. Editors can select their own or another member’s messages, combine parts,
+include selected thread supplements and attach PDF/PNG/JPEG documents. Optional
+metadata triggers fill fields while keeping original content intact.
 
-```text
-data/news.json
-```
+News is an approved snapshot, with draft/review/revision/withdrawal controls.
+Do not edit `data/news.json` to publish real news; it is an empty legacy seed.
+Runtime catalog: `/var/lib/dusit-publications/public/catalog.json`. Source and
+installation instructions are in the stack repository’s `docs/WEBSITE_PUBLICATIONS.md`.
 
-Each item should use this shape:
-
-```json
-{
-  "id": 1,
-  "title": "Server Relaunch",
-  "date": "2026-06-01",
-  "content": "Dusitchintana has been updated with new builds and improved performance."
-}
-```
-
-Rules:
-
-- Keep `id` unique.
-- Use ISO dates: `YYYY-MM-DD`.
-- Keep `content` plain text. Do not add HTML or JavaScript.
-- The frontend renders news with DOM APIs and `textContent`, so news content is treated as text.
 
 ## Local test
 
@@ -76,18 +63,20 @@ Check:
 
 - Home page loads.
 - CSS loads.
-- Latest News loads from `data/news.json`.
+- News/Changelog load `/api/public/catalog` with `/data/publications.json` fallback.
 - Read More / Show Less works.
 - Privacy Policy and Terms of Service links work.
 - A stale status snapshot is clearly labelled as unverified.
 
-Do not test by opening `index.html` directly from the filesystem if you are checking `fetch('data/news.json')`; browser file-mode restrictions may block the request.
+Do not test by opening `index.html` directly from the filesystem if you are checking publication data requests; browser file-mode restrictions may block the request.
 
 Validate the repository data and backend before opening a pull request:
 
 ```bash
 python3 backend/validate_public_data.py
-python3 -m unittest backend/test_app.py
+python3 -m unittest discover -s backend -p 'test_*.py'
+npm ci --prefix tests
+node --test tests/publications.test.cjs
 node --check js/main.js
 ```
 
@@ -117,9 +106,12 @@ The backend runs separately as `dusit-web-backend.service` behind exact Nginx ro
 /api/health
 /api/public/status
 /api/public/news
+/api/public/catalog
+/api/public/changelog
+/api/public/media/<publication_id>/<attachment_id>
 ```
 
-The production service reads public JSON from `/var/www/dusit-official/data`, keeping the API and static fallback on one public-data source after the runtime service configuration is updated.
+Status reads `/var/www/dusit-official/data`. Publications read `/var/lib/dusit-publications/public/catalog.json`; Nginx serves that same catalog as the fallback. The backend checks catalog membership before every media response. Runtime news/media survive static deployment. Install the companion runtime changes before activating the bot feature.
 
 ## Security rules
 

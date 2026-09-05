@@ -1,5 +1,13 @@
 # Backend Security Boundaries
 
+Publication additions retain this read-only boundary. Every media GET/HEAD checks
+the current approved catalog. Pausing an article revokes its previous media URLs.
+There is no static media alias or public write endpoint. PDF responses download;
+HTML/SVG/Word uploads are not supported. Private drafts, full audit records and
+member data stay outside the webroot and outside the backend's readable paths.
+All public catalog/media responses are no-store. The Nginx fallback must read the
+same runtime catalog with open-file caching and conditional responses disabled.
+
 The public frontend is static and the deployed backend is deliberately read-only. Any additional backend capability increases attack surface and must preserve this boundary.
 
 ## Baseline rule
