@@ -112,8 +112,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
 
+                const cacheBuster = Date.now();
+                const separator = url.includes('?') ? '&' : '?';
+
                 const response = await fetch(
-                    `${url}?_=${Date.now()}`,
+                    url + separator + '_=' + cacheBuster,
                     {
                         cache: 'no-store',
                         headers: {
