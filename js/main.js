@@ -1,4 +1,3 @@
-```javascript
 document.addEventListener('DOMContentLoaded', () => {
 
     document.documentElement.classList.add('js-enabled');
@@ -966,4 +965,3 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 });
-```

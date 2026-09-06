@@ -47,49 +47,48 @@
         </div>
     </section>
 
-```html
-<section id="status" class="fade-in-section">
-    <div class="container">
+    <section id="status" class="fade-in-section">
+        <div class="container">
 
-        <div class="section-heading">
-            <div>
-                <h2>Live Server Status</h2>
-                <p class="section-lede">
-                    Real-time public server information. Automatically refreshed every 30 seconds.
-                </p>
+            <div class="section-heading">
+
+                <div>
+                    <h2>Live Server Status</h2>
+                    <p class="section-lede">
+                        Real-time public server information. Automatically refreshed every 30 seconds.
+                    </p>
+                </div>
+
+                <button
+                    id="status-refresh"
+                    class="btn btn-secondary compact-link"
+                    type="button"
+                >
+                    ↻ Refresh
+                </button>
             </div>
 
-            <button
-                id="status-refresh"
-                class="btn btn-secondary compact-link"
-                type="button"
-            >
-                ↻ Refresh
-            </button>
-        </div>
+            <div id="status-container" class="status-grid">
 
-        <div id="status-container" class="status-grid">
+                <div class="status-message js-fallback">
+                    <p>
+                        Interactive status requires JavaScript.
+                        You can still read the latest published snapshot directly.
+                    </p>
 
-            <div class="status-message js-fallback">
-                <p>
-                    Interactive status requires JavaScript.
-                    You can still read the latest published snapshot directly.
-                </p>
+                    <a href="data/status.json">
+                        Open status snapshot
+                    </a>
+                </div>
 
-                <a href="data/status.json">
-                    Open status snapshot
-                </a>
+                <div class="skeleton"></div>
+                <div class="skeleton"></div>
+                <div class="skeleton"></div>
+
             </div>
 
-            <div class="skeleton"></div>
-            <div class="skeleton"></div>
-            <div class="skeleton"></div>
-
         </div>
-
-    </div>
-</section>
-```
+    </section>
 
     <section id="join" class="fade-in-section">
         <div class="container">

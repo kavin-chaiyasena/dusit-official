@@ -568,7 +568,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 600px) { .event-row { grid-template-columns: 1fr; gap: .5rem; } .publication-page { padding-top: 2rem; } .nav-links { gap: 1rem; } }
 
 
-```css
 /* ==========================================
    LIVE STATUS MONITOR
    ========================================== */
@@ -738,4 +737,3 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     }
 
 }
-```
