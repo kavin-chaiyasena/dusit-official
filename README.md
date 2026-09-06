@@ -66,6 +66,11 @@ Check:
 - News/Changelog load `/api/public/catalog` with `/data/publications.json` fallback.
 - Read More / Show Less works.
 - Privacy Policy and Terms of Service links work.
+- Status is live-checked in the browser every 30 seconds against public services:
+  `mcsrvstat.us` for Minecraft Java/Bedrock, the Discord invite API, and a
+  same-origin `api/health` call. Timestamps, note and aggregate summary are
+  replaced with live values when at least one check is conclusive; otherwise
+  the static snapshot is shown unchanged.
 - A stale status snapshot is clearly labelled as unverified.
 
 Do not test by opening `index.html` directly from the filesystem if you are checking publication data requests; browser file-mode restrictions may block the request.

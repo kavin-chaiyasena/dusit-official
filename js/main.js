@@ -67,7 +67,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 );
 
             const status =
-                normalizeStatus(rawStatus);
+                normalizeStatus(
+                    await applyLiveMonitoring(
+                        rawStatus
+                    )
+                );
 
             renderStatus(status);
 
@@ -93,6 +97,261 @@ document.addEventListener('DOMContentLoaded', () => {
             setRefreshLoading(false);
 
         }
+
+    }
+
+
+    /*
+     * ==========================================
+     * LIVE MONITORING PROBES
+     * ==========================================
+     */
+
+    const MINECRAFT_ADDRESS = 'dusit.dyn.mk';
+    const DISCORD_INVITE_CODE = '94epvq7u9U';
+
+    const LIVE_SERVICE_DEFS = {
+
+        'website': {
+            async probe() {
+
+                if (
+                    !location ||
+                    !location.origin ||
+                    location.protocol !== 'https:'
+                ) {
+                    return { status: 'unknown', detail: 'Live website check is only run on the production origin.' };
+                }
+
+                try {
+
+                    const response = await fetchLive(
+                        new URL('api/health', location.origin).href,
+                        { cache: 'no-store' }
+                    );
+
+                    return response.ok
+                        ? { status: 'online', detail: 'Official website and backend are reachable.' }
+                        : { status: 'unknown', detail: 'Website responded with an unexpected HTTP status.' };
+
+                }
+
+                catch {
+                    return { status: 'unknown', detail: 'Website check came back inconclusive from this origin.' };
+                }
+
+            }
+        },
+
+        'minecraft-java': {
+            async probe() {
+
+                const result = await probeJson(
+                    `https://api.mcsrvstat.us/3/${MINECRAFT_ADDRESS}`
+                );
+
+                if (!result) {
+                    return { status: 'unknown', detail: 'Could not reach the public Minecraft check service.' };
+                }
+
+                if (!result.online) {
+                    return { status: 'offline', detail: 'Minecraft Java server is not reachable right now.' };
+                }
+
+                const players =
+                    result.players
+                        ? `${result.players.online}/${result.players.max}`
+                        : '-/-';
+
+                return {
+                    status: 'online',
+                    detail: `Java online · ${players} players${result.version && result.version.name ? ` · ${result.version.name}` : ''}`
+                };
+
+            }
+        },
+
+        'minecraft-bedrock': {
+            async probe() {
+
+                const result = await probeJson(
+                    `https://api.mcsrvstat.us/bedrock/3/${MINECRAFT_ADDRESS}`
+                );
+
+                if (!result) {
+                    return { status: 'unknown', detail: 'Could not reach the public Bedrock check service.' };
+                }
+
+                if (!result.online) {
+                    return { status: 'offline', detail: 'Minecraft Bedrock server is not reachable right now.' };
+                }
+
+                const players =
+                    result.players
+                        ? `${result.players.online}/${result.players.max}`
+                        : '-/-';
+
+                return {
+                    status: 'online',
+                    detail: `Bedrock online · ${players} players${result.gamemode ? ` · ${result.gamemode}` : ''}`
+                };
+
+            }
+        },
+
+        'discord-applications': {
+            async probe() {
+
+                try {
+
+                    const response = await fetchLive(
+                        `https://discord.com/api/v9/invites/${DISCORD_INVITE_CODE}`,
+                        { cache: 'no-store' }
+                    );
+
+                    return response.ok
+                        ? { status: 'open', detail: 'Discord invite is active; applications are being accepted.' }
+                        : { status: 'degraded', detail: 'Discord invite could not be verified right now.' };
+
+                }
+
+                catch {
+                    return { status: 'unknown', detail: 'Discord could not be checked from this network; see Discord directly.' };
+                }
+
+            }
+        }
+
+    };
+
+    function fetchLive(url, options = {}) {
+
+        const controller = new AbortController();
+        const timer = setTimeout(
+            () => controller.abort(),
+            options.timeout || 6000
+        );
+
+        const { timeout, ...init } = options;
+        init.signal = controller.signal;
+
+        return fetch(url, init).finally(() => clearTimeout(timer));
+
+    }
+
+    async function probeJson(url) {
+
+        try {
+
+            const response = await fetchLive(
+                url,
+                {
+                    cache: 'no-store',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                }
+            );
+
+            return response.ok
+                ? await response.json()
+                : null;
+
+        }
+
+        catch {
+            return null;
+        }
+
+    }
+
+    async function applyLiveMonitoring(rawStatus) {
+
+        if (
+            !rawStatus ||
+            !Array.isArray(rawStatus.services) ||
+            location.protocol === 'file:'
+        ) {
+            return rawStatus;
+        }
+
+        const updated = {
+            ...rawStatus,
+            services: rawStatus.services.map(service => ({
+                ...service
+            }))
+        };
+
+        let conclusive = 0;
+
+        updated.services = await Promise.all(
+            updated.services.map(async (service) => {
+
+                const definition = LIVE_SERVICE_DEFS[service.id];
+
+                if (!definition) {
+                    return service;
+                }
+
+                let live;
+
+                try {
+
+                    live = await definition.probe();
+
+                }
+
+                catch {
+                    live = { status: 'unknown', detail: 'Live check is unavailable right now.' };
+                }
+
+                if (
+                    live &&
+                    live.status &&
+                    live.status !== 'unknown'
+                ) {
+                    conclusive += 1;
+                }
+
+                return {
+                    ...service,
+                    status: live.status,
+                    detail: live.detail
+                };
+
+            })
+        );
+
+        if (conclusive === 0) {
+            return rawStatus;
+        }
+
+        updated.mode = 'live';
+        updated.updated_at = new Date().toISOString();
+        updated.stale_after_seconds = 60;
+        updated.note = 'Live status is checked in your browser from public services every 30 seconds.';
+        updated.summary = summarizeLiveStatus(updated.services);
+
+        return updated;
+
+    }
+
+    function summarizeLiveStatus(services) {
+
+        const statuses = services.map(service => service.status);
+
+        if (
+            statuses.length &&
+            statuses.every(status => status === 'online' || status === 'open')
+        ) {
+            return 'All systems operational';
+        }
+
+        if (statuses.includes('offline') || statuses.includes('degraded')) {
+            return 'Some services report problems';
+        }
+
+        return 'Some checks are unavailable';
 
     }
 
