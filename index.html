@@ -47,26 +47,108 @@
         </div>
     </section>
 
-    <section id="status" class="fade-in-section">
-        <div class="container">
-            <div class="section-heading">
-                <div>
-                    <h2>Server Status Snapshot</h2>
-                    <p class="section-lede">Public-safe published information, clearly marked when it is too old to verify current availability.</p>
-                </div>
-                <a href="#join" class="btn btn-secondary compact-link">How to Join</a>
+<section id="status" class="fade-in-section">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <h2>Live Server Status</h2>
+                <p class="section-lede">
+                    Real-time public server information. Automatically refreshed every 30 seconds.
+                </p>
             </div>
-            <div id="status-container" class="status-grid">
-                <div class="status-message js-fallback">
-                    <p>Interactive status requires JavaScript. You can still read the latest published snapshot directly.</p>
-                    <a href="data/status.json">Open status snapshot</a>
-                </div>
-                <div class="skeleton"></div>
-                <div class="skeleton"></div>
-                <div class="skeleton"></div>
-            </div>
+
+            <button id="status-refresh" class="btn btn-secondary compact-link">
+                ↻ Refresh
+            </button>
         </div>
-    </section>
+
+        <div id="status-container" class="status-grid">
+
+            <div class="status-card status-main">
+                <div class="status-card-header">
+                    <span class="status-label">SERVER STATUS</span>
+                    <span id="status-dot" class="status-dot loading"></span>
+                </div>
+
+                <div id="server-status" class="server-status">
+                    Checking...
+                </div>
+
+                <p id="server-motd" class="server-motd">
+                    Connecting to server...
+                </p>
+            </div>
+
+            <div class="status-card">
+                <span class="status-label">PLAYERS</span>
+
+                <div class="status-value">
+                    <span id="players-online">—</span>
+                    <span class="status-muted">/</span>
+                    <span id="players-max">—</span>
+                </div>
+
+                <p class="status-description">
+                    Players online
+                </p>
+            </div>
+
+            <div class="status-card">
+                <span class="status-label">VERSION</span>
+
+                <div id="server-version" class="status-value status-value-small">
+                    —
+                </div>
+
+                <p class="status-description">
+                    Minecraft version
+                </p>
+            </div>
+
+            <div class="status-card">
+                <span class="status-label">PING</span>
+
+                <div class="status-value">
+                    <span id="server-ping">—</span>
+                    <span class="status-unit">ms</span>
+                </div>
+
+                <p class="status-description">
+                    Server response
+                </p>
+            </div>
+
+            <div class="status-card">
+                <span class="status-label">PLATFORM</span>
+
+                <div id="server-platform" class="status-value status-value-small">
+                    —
+                </div>
+
+                <p class="status-description">
+                    Connection platform
+                </p>
+            </div>
+
+            <div class="status-card">
+                <span class="status-label">LAST CHECK</span>
+
+                <div id="last-check" class="status-value status-value-small">
+                    —
+                </div>
+
+                <p class="status-description">
+                    Automatically updated
+                </p>
+            </div>
+
+        </div>
+
+        <div id="status-error" class="status-message" hidden>
+            <p id="status-error-text"></p>
+        </div>
+    </div>
+</section>
 
     <section id="join" class="fade-in-section">
         <div class="container">
