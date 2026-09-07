@@ -15,6 +15,7 @@ css/style.css
 js/main.js
 data/news.json
 data/status.json
+declaration.html
 privacy.html
 terms.html
 backend/
@@ -66,6 +67,7 @@ Check:
 - News/Changelog load `/api/public/catalog` with `/data/publications.json` fallback.
 - Read More / Show Less works.
 - Privacy Policy and Terms of Service links work.
+- Declaration is available from the primary navigation on every public page.
 - Status is live-checked in the browser every 30 seconds against public services:
   `mcsrvstat.us` for Minecraft Java/Bedrock, the Discord invite API, and a
   same-origin `api/health` call. Timestamps, note and aggregate summary are
