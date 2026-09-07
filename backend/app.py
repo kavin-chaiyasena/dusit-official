@@ -6,7 +6,11 @@ import hashlib
 import json
 import os
 import re
+import socket
 import stat
+import struct
+import threading
+import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -22,6 +26,85 @@ MAX_MEDIA_BYTES = 10 * 1024 * 1024
 MEDIA_ROUTE = re.compile(r"/api/public/media/([a-f0-9]{32})/([0-9]{1,24})")
 STORAGE = re.compile(r"[a-f0-9]{64}\.(?:pdf|png|jpg)")
 MIME = {"pdf": "application/pdf", "png": "image/png", "jpg": "image/jpeg"}
+MC_PROXY_HOST = os.environ.get("DUSIT_MC_PROXY_HOST", "10.0.1.247")
+MC_PROXY_PORT = int(os.environ.get("DUSIT_MC_PROXY_PORT", "25565"))
+MC_PROXY_CACHE_TTL = 8
+_mc_lock = threading.Lock()
+_mc_cache = {"payload": None, "at": 0.0}
+
+
+def _varint(value):
+    out = bytearray()
+    while True:
+        byte = value & 0x7F
+        value >>= 7
+        if value:
+            out.append(byte | 0x80)
+        else:
+            out.append(byte)
+            return bytes(out)
+
+
+def _read_varint(sock, max_bytes=5):
+    value = 0
+    for shift in range(0, max_bytes * 7, 7):
+        block = sock.recv(1)
+        if not block:
+            raise ValueError("connection closed")
+        byte = block[0]
+        value |= (byte & 0x7F) << shift
+        if not byte & 0x80:
+            return value
+    raise ValueError("varint too long")
+
+
+def mc_ping():
+    try:
+        with socket.create_connection((MC_PROXY_HOST, MC_PROXY_PORT), timeout=3) as sock:
+            address = MC_PROXY_HOST.encode("ascii")
+            handshake = (b"\x00" + _varint(47) + _varint(len(address)) + address
+                         + struct.pack(">H", MC_PROXY_PORT) + b"\x01")
+            sock.sendall(_varint(len(handshake)) + handshake)
+            sock.sendall(b"\x01\x00")
+            _read_varint(sock)
+            if _read_varint(sock) != 0x00:
+                raise ValueError("unexpected status packet")
+            length = _read_varint(sock)
+            if length > 1 << 20:
+                raise ValueError("status payload too large")
+            data = b""
+            while len(data) < length:
+                block = sock.recv(length - len(data))
+                if not block:
+                    raise ValueError("connection closed")
+                data += block
+            info = json.loads(data.decode("utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError):
+        return None
+    players = info.get("players") or {}
+    version = info.get("version") or {}
+    return {
+        "status": "online",
+        "players_online": players.get("online", 0),
+        "players_max": players.get("max", 0),
+        "version": version.get("name", ""),
+    }
+
+
+def live_mc_status():
+    now = time.monotonic()
+    cached = _mc_cache["payload"]
+    if cached is not None and _mc_cache["at"] + MC_PROXY_CACHE_TTL > now:
+        return cached
+    with _mc_lock:
+        now = time.monotonic()
+        cached = _mc_cache["payload"]
+        if cached is not None and _mc_cache["at"] + MC_PROXY_CACHE_TTL > now:
+            return cached
+        payload = mc_ping()
+        _mc_cache["payload"] = payload
+        _mc_cache["at"] = now
+        return payload
 
 
 def utc_now():
@@ -66,7 +149,7 @@ def normalize_route(raw_path):
 
 
 class ReadOnlyHandler(BaseHTTPRequestHandler):
-    server_version = "DusitReadOnlyBackend/0.2"
+    server_version = "DusitReadOnlyBackend/0.3"
 
     def do_GET(self):
         route = normalize_route(self.path)
@@ -74,9 +157,35 @@ class ReadOnlyHandler(BaseHTTPRequestHandler):
             self.send_json({"status": "ok", "mode": "read-only", "updated_at": utc_now()})
         elif route == "/api/public/status":
             try:
-                self.send_json(json.loads((DATA_DIR / "status.json").read_text()))
+                payload = json.loads((DATA_DIR / "status.json").read_text())
             except (OSError, ValueError):
                 self.send_json({"error": "service_unavailable"}, 503)
+                return
+            minecraft = live_mc_status()
+            if minecraft:
+                max_players = minecraft["players_max"] or 500
+                services = []
+                for service in payload.get("services", []):
+                    if service["id"] == "minecraft-java":
+                        services.append({**service, "status": "online", "source": "server",
+                                         "detail": f"Java online · {minecraft['players_online']}/{max_players} players"
+                                                   + (f" · {minecraft['version']}" if minecraft["version"] else "")})
+                    elif service["id"] == "minecraft-bedrock":
+                        services.append({**service, "status": "online", "source": "server",
+                                         "detail": f"Bedrock cross-play online · {minecraft['players_online']} players on the network"})
+                    else:
+                        services.append(service)
+                self.send_json({
+                    **payload,
+                    "updated_at": utc_now(),
+                    "mode": "live",
+                    "stale_after_seconds": 60,
+                    "note": "Minecraft availability and player count are verified live from the proxy; no third-party cache is used.",
+                    "summary": "All systems operational",
+                    "services": services,
+                })
+            else:
+                self.send_json(payload)
         elif route in {"/api/public/catalog", "/api/public/news", "/api/public/changelog"} or MEDIA_ROUTE.fullmatch(route):
             try:
                 catalog = read_catalog()

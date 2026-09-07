@@ -287,6 +287,13 @@ document.addEventListener('DOMContentLoaded', () => {
         updated.services = await Promise.all(
             updated.services.map(async (service) => {
 
+                if (
+                    service.source === 'server'
+                ) {
+                    conclusive += 1;
+                    return service;
+                }
+
                 const definition = LIVE_SERVICE_DEFS[service.id];
 
                 if (!definition) {
