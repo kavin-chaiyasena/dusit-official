@@ -86,3 +86,23 @@ test('both sources unavailable clears previously displayed article',async()=>{
         assert.ok(p.calls.includes('/data/publications.json'));
     } finally {p.close();}
 });
+
+test('declaration is linked from every public page and states the fiction boundary',()=>{
+    const pages=['index.html','news.html','changelog.html','privacy.html','terms.html','declaration.html'];
+    for (const file of pages) {
+        const dom=new JSDOM(fs.readFileSync(path.join(root,file),'utf8'));
+        const link=dom.window.document.querySelector('nav a[href="declaration.html"]');
+        assert.ok(link,`${file} must link to the declaration in its primary navigation`);
+        dom.window.close();
+    }
+
+    const html=fs.readFileSync(path.join(root,'declaration.html'),'utf8');
+    const dom=new JSDOM(html);
+    const document=dom.window.document;
+    assert.equal(document.documentElement.lang,'th');
+    assert.equal(document.querySelector('nav a[aria-current="page"]').getAttribute('href'),'declaration.html');
+    assert.match(document.querySelector('main').textContent,/ดุสิตจินตนาเป็นโลกสมมติ/);
+    assert.match(document.querySelector('main').textContent,/Fictional institutions confer no real-world public authority\./);
+    assert.equal(document.querySelectorAll('[style]').length,0);
+    dom.window.close();
+});

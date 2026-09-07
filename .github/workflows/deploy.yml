@@ -46,6 +46,7 @@ jobs:
           test -f data/status.json
           test -f privacy.html
           test -f terms.html
+          test -f declaration.html
           test -f backend/validate_public_data.py
 
           if grep -R --line-number --include='*.js' 'innerHTML' js/; then
@@ -53,7 +54,7 @@ jobs:
             exit 1
           fi
 
-          if grep -R --line-number 'style=' index.html privacy.html terms.html news.html changelog.html; then
+          if grep -R --line-number 'style=' index.html privacy.html terms.html news.html changelog.html declaration.html; then
             echo "Inline style attribute found; the production CSP does not allow inline styles."
             exit 1
           fi
@@ -161,6 +162,7 @@ jobs:
           check_url "$PUBLIC_ORIGIN/" "200"
           check_url "$PUBLIC_ORIGIN/js/main.js" "200"
           check_url "$PUBLIC_ORIGIN/css/style.css" "200"
+          check_url "$PUBLIC_ORIGIN/declaration.html" "200"
           check_url "$PUBLIC_ORIGIN/data/news.json" "200"
           check_url "$PUBLIC_ORIGIN/data/status.json" "200"
           check_url "$PUBLIC_ORIGIN/api/health" "200"
