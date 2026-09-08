@@ -7,6 +7,7 @@
     <title>Build Gallery | Dusitchintana</title>
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="css/style.css?v=20260907-3">
+    <link rel="stylesheet" href="css/gallery-panel.css?v=20260908-1">
 </head>
 <body>
     <nav aria-label="Main navigation"><div class="container"><a class="logo" href="index.html"><img class="logo-icon" src="favicon.ico" alt="">DUSITCHINTANA</a></div></nav>
@@ -15,6 +16,7 @@
             <p class="eyebrow">DUSITCHINTANA / BUILDS</p>
             <h1>Build Gallery</h1>
             <p class="section-lede">Screenshots from our creative builds. Sharing via this link.</p>
+            <a href="gallery-admin.html" class="btn btn-secondary">จัดการภาพ</a>
         </header>
         <div id="gallery" class="gallery-grid">
             <figure class="gallery-item">
@@ -34,11 +36,13 @@
             </figure>
         </div>
         <div class="info-callout">
+            <p id="gallery-message" role="status" aria-live="polite"></p>
+            <button id="gallery-more" class="btn btn-secondary" type="button" hidden>ดูภาพเพิ่มเติม</button>
             <p class="callout-title">Note:</p>
-            <p>This gallery is linked privately and is not shown in the site navigation.</p>
+            <p>Published images are public. This page is not shown in the main navigation.</p>
         </div>
     </main>
     <footer><div class="container"><p>Dusitchintana — a student-run Minecraft build server</p><p><a href="index.html" class="footer-link">Home</a> · <a href="privacy.html" class="footer-link">Privacy</a> · <a href="terms.html" class="footer-link">Terms</a></p></div></footer>
-    <script src="js/gallery.js?v=20260907-1"></script>
+    <script src="js/gallery.js?v=20260908-1"></script>
 </body>
 </html>

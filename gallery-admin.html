@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>จัดการภาพ | Dusitchintana</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="css/style.css?v=20260907-3">
+    <link rel="stylesheet" href="css/gallery-panel.css?v=20260908-1">
+</head>
+<body>
+    <nav aria-label="เมนูหลัก"><div class="container">
+        <a class="logo" href="index.html">DUSITCHINTANA</a>
+        <div class="nav-links"><a href="index.html#builds">ดู Gallery</a></div>
+    </div></nav>
+    <main class="container gallery-manager">
+        <div class="section-heading"><h1>จัดการภาพ</h1><button id="gallery-logout" class="btn btn-secondary" type="button" hidden>ออกจากระบบ</button></div>
+        <p>สำหรับทีม DusitTelecom · จัดการเฉพาะภาพที่คุณอัปโหลด</p>
+        <p id="gallery-notice" role="status" aria-live="polite">กำลังตรวจสอบการเข้าสู่ระบบ…</p>
+        <a id="gallery-login" class="btn btn-primary" href="/api/gallery/auth/login" hidden>เข้าสู่ระบบด้วย Discord</a>
+        <noscript>กรุณาเปิด JavaScript เพื่อจัดการภาพ</noscript>
+        <div id="gallery-workspace" hidden>
+            <section class="gallery-upload">
+                <h2>เพิ่มภาพ</h2>
+                <p>JPEG, PNG หรือ WebP · ไม่เกิน 20 MB / 24 ล้านพิกเซลต่อภาพ · เลือกได้ครั้งละ 10 ภาพ</p>
+                <p>ระบบเก็บเฉพาะ WebP ที่บีบอัดแล้ว ด้านยาวไม่เกิน 2,560 px และภาพตัวอย่าง ไม่เก็บต้นฉบับ กรุณาเก็บต้นฉบับไว้เอง</p>
+                <label for="gallery-files">เลือกภาพจากเครื่อง</label>
+                <input id="gallery-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                <button id="gallery-upload" class="btn btn-primary" type="button">อัปโหลดเพื่อดูตัวอย่าง</button>
+                <p id="gallery-progress" role="status" aria-live="polite"></p>
+            </section>
+            <h2>ภาพของคุณ</h2>
+            <p>ภาพที่เพิ่มใหม่ยังไม่เผยแพร่ กดภาพตัวอย่างเพื่อดูผลบีบอัดขนาดเต็มก่อนเผยแพร่</p>
+            <div id="gallery-owned" class="gallery-admin-grid"></div>
+            <button id="gallery-owned-more" class="btn btn-secondary" type="button" hidden>ดูภาพก่อนหน้า</button>
+        </div>
+        <p><a href="privacy.html">นโยบายความเป็นส่วนตัว</a></p>
+    </main>
+    <script src="js/gallery-admin.js?v=20260908-1"></script>
+</body>
+</html>

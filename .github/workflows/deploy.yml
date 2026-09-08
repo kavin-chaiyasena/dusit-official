@@ -35,6 +35,14 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up Python for gallery tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install isolated gallery dependencies
+        run: python3 -m pip install -r backend/gallery/requirements.txt
+
       - name: Preflight repository files
         run: |
           set -Eeuo pipefail
@@ -47,6 +55,8 @@ jobs:
           test -f privacy.html
           test -f terms.html
           test -f declaration.html
+          test -f gallery-admin.html
+          test -f css/gallery-panel.css
           test -f backend/validate_public_data.py
 
           if grep -R --line-number --include='*.js' 'innerHTML' js/; then
@@ -54,13 +64,15 @@ jobs:
             exit 1
           fi
 
-          if grep -R --line-number 'style=' index.html privacy.html terms.html news.html changelog.html declaration.html; then
+          if grep -R --line-number 'style=' index.html privacy.html terms.html news.html changelog.html declaration.html gallery-admin.html; then
             echo "Inline style attribute found; the production CSP does not allow inline styles."
             exit 1
           fi
 
           node --check js/main.js
           node --check js/publications.js
+          node --check js/gallery.js
+          node --check js/gallery-admin.js
           python3 -m unittest discover -s backend -p 'test_*.py' -v
           python3 backend/validate_public_data.py
 
@@ -69,7 +81,7 @@ jobs:
       - name: Test publication rendering
         run: |
           npm ci --prefix tests --no-audit --no-fund
-          node --test tests/publications.test.cjs
+          node --test tests/publications.test.cjs tests/gallery.test.cjs
 
       - name: Preflight backend prototype
         run: |

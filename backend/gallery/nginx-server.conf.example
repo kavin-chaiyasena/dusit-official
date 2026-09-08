@@ -1,0 +1,27 @@
+# Include in the existing HTTPS website server {}, after reviewing nginx -T.
+# Confirm loopback port 8082 is unused before choosing this proposed port.
+# Leave existing /api/public/* and /api/health locations unchanged.
+location ^~ /api/gallery/ {
+    limit_req zone=dusit_gallery_requests burst=30 nodelay;
+    limit_req_status 429;
+    limit_conn dusit_gallery_connections 8;
+    client_max_body_size 20m;
+    client_body_timeout 15s;
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 65s;
+    proxy_send_timeout 65s;
+    # Stream only after the app has authenticated the write. No original image
+    # is buffered to an Nginx temporary disk file. The app requires Content-Length.
+    proxy_request_buffering off;
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_pass http://127.0.0.1:8082;
+    access_log /var/log/nginx/dusit-gallery-access.log dusit_gallery_safe;
+    # Avoid error-level upstream messages containing OAuth callback query strings.
+    # Application failures are logged without request data in the service journal.
+    error_log /var/log/nginx/dusit-gallery-error.log crit;
+}
