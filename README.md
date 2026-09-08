@@ -46,6 +46,22 @@ Runtime catalog: `/var/lib/dusit-publications/public/catalog.json`. Source and
 installation instructions are in the stack repository’s `docs/WEBSITE_PUBLICATIONS.md`.
 
 
+## Gallery editing
+
+The homepage Gallery keeps its original screenshots and loads new published images
+from a separate protected Gallery service. Open **จัดการภาพ** to sign in with
+Discord. The exact DusitTelecom role `1348676163811410001` can upload, preview,
+publish, edit and withdraw its members' own images. The website does not grant
+access merely because another role is higher in Discord's hierarchy.
+
+New uploads are stored only as compressed WebP (longest edge 2560 px, quality 85)
+plus a 480 px thumbnail. Users must keep their own originals. No image is published
+until its uploader explicitly confirms it. Existing static screenshots are unchanged.
+
+See [Gallery installation and recovery](backend/gallery/README.md) before deploying:
+the static-site workflow alone does **not** install the OAuth/upload service.
+Backend installation, role/OAuth verification and Nginx routing are manual gates.
+
 ## Local test
 
 From the repository root, run a tiny static server:
@@ -81,9 +97,10 @@ Validate the repository data and backend before opening a pull request:
 
 ```bash
 python3 backend/validate_public_data.py
+python3 -m pip install -r backend/gallery/requirements.txt
 python3 -m unittest discover -s backend -p 'test_*.py'
 npm ci --prefix tests
-node --test tests/publications.test.cjs
+node --test tests/publications.test.cjs tests/gallery.test.cjs
 node --check js/main.js
 ```
 
