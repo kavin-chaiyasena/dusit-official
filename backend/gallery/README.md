@@ -2,8 +2,9 @@
 
 ## Scope and boundaries
 
-This adds upload-managed images to the existing homepage `#builds` section and
-the existing `gallery.html`, with editing in `gallery-admin.html`.
+Gallery is a separate public `gallery.html` page, linked in the main navigation
+and from homepage `#builds`. The homepage does not fetch or embed gallery images.
+Editing remains in `gallery-admin.html`.
 The three original Git-managed screenshots are preserved;
 they are not silently imported, recompressed or made editable by the new panel.
 No framework migration, new albums, CMS, bot token, PR merge or live deployment.
@@ -17,7 +18,7 @@ web superadmin bypass: every editor can manage only their own records.
 
 ## Editor workflow
 
-1. Open **จัดการภาพ** beside Featured Builds and log in through Discord.
+1. Open **จัดการภาพ** on the Gallery page and log in through Discord.
 2. Select 1–10 static JPEG, PNG or WebP files (20 MiB and 24 megapixels per file).
 3. Files upload sequentially. Each success is saved as a private draft. Failed
    items retain their upload IDs for retry within the open tab, avoiding duplicate
@@ -145,7 +146,7 @@ Images and edits after that backup point will not be present in the restored DB.
 For rollout rollback: restore the previous static release and Nginx config, run
 `nginx -t` before reload, stop the new Gallery service and preserve its database.
 No Minecraft restart, existing backend replacement or deletion of new uploads is
-needed. If only the gallery service fails, legacy homepage photos remain visible;
+needed. If only the gallery service fails, the rest of the homepage remains available;
 new API-backed images are temporarily unavailable (no stale-publication fallback).
 
 ## Verification gates
@@ -172,3 +173,11 @@ Audit tracks upload/update/delete, actor IDs and before/after metadata. It is an
 operational history, not tamper-proof evidence against a compromised service.
 An operator with private server access handles exceptional moderation, offboarding
 draft cleanup and recovery; no generalized moderation panel is included.
+
+## September 8 update
+
+See [reviewed update and backup installation](UPDATE-20260908.md). The backup
+service/timer are opt-in through that manual installer: daily, latest 7 verified
+snapshots, private same-host storage. Discord errors now preserve retry delays
+and record safe status-only diagnostics; all writes still require a fresh role
+check, including deletion. No claim of a live incident fix without retesting.

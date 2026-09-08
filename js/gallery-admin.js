@@ -4,10 +4,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const owned = $('gallery-owned');
     const login = $('gallery-login');
     let csrf = '';
+    let retryAt = 0;
     let offset = 0;
     let pending = [];
     const cards = new Map();
     async function api(path, options = {}) {
+        if (path !== '/logout' && Date.now() < retryAt) {
+            throw new Error('กรุณารอ ' + Math.ceil((retryAt - Date.now()) / 1000) + ' วินาทีแล้วลองใหม่');
+        }
         const headers = { ...(options.headers || {}) };
         if (options.method && options.method !== 'GET') headers['X-CSRF-Token'] = csrf;
         const reply = await fetch('/api/gallery' + path, {
@@ -16,6 +20,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const data = await reply.json().catch(() => ({}));
         if (!reply.ok) {
+            if (reply.status === 429) {
+                const seconds = Number(reply.headers?.get('Retry-After') || 60);
+                retryAt = Date.now() + (Number.isFinite(seconds) && seconds > 0 ? seconds : 60) * 1000;
+            }
             if ([401, 403].includes(reply.status)) login.hidden = false;
             throw new Error(data.error || 'ติดต่อ Gallery ไม่สำเร็จ กรุณาลองใหม่');
         }

@@ -219,11 +219,39 @@ class GalleryTest(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             backup(self.app.db_path, destination)
 
+    def test_rate_limited_delete_keeps_image_then_succeeds_after_recovery(self):
+        _, item, _ = self.upload()
+        with patch.object(self.app, 'discord', side_effect=Problem(429, 'wait', 12)):
+            code, _, headers = self.request('/images/' + item['id'], 'DELETE')
+        self.assertEqual(code, 429)
+        self.assertEqual(headers['Retry-After'], '12')
+        with self.app.db() as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM images').fetchone()[0], 1)
+        self.assertEqual(self.request('/images/' + item['id'], 'DELETE')[0], 200)
+
     def test_low_disk_stops_upload_without_writing_image(self):
         with patch("backend.gallery.app.shutil.disk_usage") as usage:
             usage.return_value.free = 1
             self.assertEqual(self.upload()[0], 507)
         self.assertEqual(self.request("/mine")[1]["items"], [])
+
+    def test_rotation_restore_and_failed_backup_preserves_previous(self):
+        from backend.gallery.scheduled_backup import snapshot
+        directory = Path(self.temp.name) / 'snapshots'
+        _, item = self.upload()[:2]
+        for _ in range(4):
+            last = snapshot(self.app.db_path, directory, keep=2)
+        self.assertEqual(len(list(directory.glob('*.sqlite3'))), 2)
+        self.assertEqual(last.stat().st_mode & 0o777, 0o600)
+        restored = Gallery(last, ORIGIN, '222222222222222222', '333333333333333333', 'test', discord=self.discord)
+        with restored.db() as db:
+            row = db.execute('SELECT id,image FROM images').fetchone()
+            self.assertEqual(row['id'], item['id'])
+            self.assertEqual(row['image'][:4], b'RIFF')
+        before = set(directory.iterdir())
+        with self.assertRaises(FileNotFoundError):
+            snapshot(directory / 'missing.sqlite3', directory, keep=1)
+        self.assertEqual(before, set(directory.iterdir()))
 
 
 class CompressionTest(unittest.TestCase):
@@ -292,6 +320,59 @@ class GunicornTest(unittest.TestCase):
             finally:
                 process.terminate()
                 process.wait(timeout=10)
+
+
+
+
+class DiscordTransportTest(unittest.TestCase):
+    def setUp(self):
+        self.cooldown = patch('backend.gallery.app.DISCORD_READY', 0)
+        self.cooldown.start()
+        self.addCleanup(self.cooldown.stop)
+
+    def test_rate_limit_wait_is_preserved_and_next_request_does_not_hit_discord(self):
+        from urllib.error import HTTPError
+        from backend.gallery.app import discord_request
+        error = HTTPError('https://discord.com/private', 429, 'limited', {'Retry-After': '2.5'}, io.BytesIO(b'{}'))
+        with patch('backend.gallery.app.urlopen', side_effect=error) as remote:
+            with self.assertRaises(Problem) as first:
+                discord_request('users/@me', token='never-log-this')
+            self.assertEqual((first.exception.status, first.exception.retry_after), (429, 3))
+            with self.assertRaises(Problem) as second:
+                discord_request('users/@me', token='never-log-this')
+            self.assertEqual(second.exception.status, 429)
+            self.assertEqual(remote.call_count, 1)
+
+    def test_status_diagnostics_do_not_log_tokens_or_response_body(self):
+        from urllib.error import HTTPError
+        from backend.gallery.app import discord_request
+        for code, expected in [(401, 401), (403, 403), (502, 503)]:
+            error = HTTPError('https://discord.com/secret-url', code, 'secret-message', {}, io.BytesIO(b'secret-body'))
+            with patch('backend.gallery.app.urlopen', side_effect=error), self.assertLogs('backend.gallery.app', 'WARNING') as logs:
+                with self.assertRaises(Problem) as raised:
+                    discord_request('users/@me', token='secret-token')
+            self.assertEqual(raised.exception.status, expected)
+            self.assertNotIn('secret', ' '.join(logs.output))
+
+    def test_json_retry_after_and_successful_exhausted_bucket(self):
+        from urllib.error import HTTPError
+        from unittest.mock import MagicMock
+        from backend.gallery.app import discord_request
+        error = HTTPError('https://discord.com/', 429, '', {}, io.BytesIO(b'{"retry_after": 4.2}'))
+        with patch('backend.gallery.app.urlopen', side_effect=error), self.assertRaises(Problem) as raised:
+            discord_request('users/@me')
+        self.assertEqual(raised.exception.retry_after, 5)
+        reply = MagicMock()
+        reply.__enter__.return_value = reply
+        reply.read.return_value = b'{"roles": []}'
+        reply.headers = {'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset-After': '2'}
+        with patch('backend.gallery.app.DISCORD_READY', 0), patch('backend.gallery.app.urlopen', return_value=reply) as remote:
+            self.assertEqual(discord_request('users/@me')['roles'], [])
+            with self.assertRaises(Problem):
+                discord_request('users/@me')
+            self.assertEqual(remote.call_count, 1)
+
+
 
 
 if __name__ == "__main__":

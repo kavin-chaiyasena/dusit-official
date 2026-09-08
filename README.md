@@ -48,8 +48,8 @@ installation instructions are in the stack repository’s `docs/WEBSITE_PUBLICAT
 
 ## Gallery editing
 
-The homepage Gallery keeps its original screenshots and loads new published images
-from a separate protected Gallery service. Open **จัดการภาพ** to sign in with
+The separate `gallery.html` page keeps the original screenshots and loads new
+published images from a protected Gallery service. The homepage links to it. Open **จัดการภาพ** to sign in with
 Discord. The exact DusitTelecom role `1348676163811410001` can upload, preview,
 publish, edit and withdraw its members' own images. The website does not grant
 access merely because another role is higher in Discord's hierarchy.
