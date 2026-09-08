@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import logging
+import math
 import os
 import re
 import secrets
@@ -38,8 +39,9 @@ LOG = logging.getLogger(__name__)
 
 
 class Problem(Exception):
-    def __init__(self, status, message):
+    def __init__(self, status, message, retry_after=None):
         self.status, self.message = status, message
+        self.retry_after = retry_after
 
 
 def compress(raw):
@@ -74,23 +76,68 @@ def compress(raw):
         raise Problem(415, "อ่านภาพไม่ได้ หรือไฟล์ภาพเสียหาย") from None
 
 
+# Serialize outbound checks and respect Discord cooldowns across all sessions.
+# This is deliberately conservative: no cached role ever authorizes a write.
+DISCORD_LOCK = threading.Lock()
+DISCORD_READY = 0.0
+
+
+def retry_seconds(value, fallback=60):
+    try:
+        seconds = float(value)
+        if not math.isfinite(seconds) or seconds < 0:
+            raise ValueError()
+        return max(1, math.ceil(seconds))
+    except (ValueError, TypeError, OverflowError):
+        return fallback
+
+
 def discord_request(path, token=None, form=None):
-    headers = {"User-Agent": "DusitGallery/1.0"}
+    global DISCORD_READY
+    headers = {"User-Agent": "DiscordBot (https://github.com/kavin-chaiyasena/dusit-official, 1.1)"}
     data = None
     if token:
         headers["Authorization"] = "Bearer " + token
     if form is not None:
         data = urlencode(form).encode()
         headers["Content-Type"] = "application/x-www-form-urlencoded"
-    try:
-        with urlopen(Request("https://discord.com/api/v10/" + path, data=data, headers=headers), timeout=8) as reply:
-            return json.loads(reply.read(128 * 1024))
-    except HTTPError as exc:
-        if exc.code in {401, 403, 404}:
-            raise Problem(403, "Discord ไม่อนุญาตให้เข้าถึง กรุณาเข้าสู่ระบบใหม่และตรวจยศ") from None
-        raise Problem(503, "ตรวจสอบ Discord ไม่สำเร็จ กรุณาลองใหม่ภายหลัง") from None
-    except (URLError, TimeoutError, OSError, ValueError):
-        raise Problem(503, "ติดต่อ Discord ไม่ได้ชั่วคราว") from None
+    # Never log URLs, IDs, query strings, tokens or Discord response bodies.
+    with DISCORD_LOCK:
+        remaining = DISCORD_READY - time.monotonic()
+        if remaining > 0:
+            seconds = max(1, math.ceil(remaining))
+            raise Problem(429, f"Discord จำกัดคำขอชั่วคราว กรุณารอ {seconds} วินาทีแล้วลองใหม่", seconds)
+        try:
+            with urlopen(Request("https://discord.com/api/v10/" + path, data=data, headers=headers), timeout=8) as reply:
+                result = json.loads(reply.read(128 * 1024))
+                if reply.headers.get("X-RateLimit-Remaining") == "0":
+                    DISCORD_READY = time.monotonic() + retry_seconds(reply.headers.get("X-RateLimit-Reset-After"))
+                return result
+        except HTTPError as exc:
+            code = exc.code
+            try:
+                if code == 429:
+                    delay = exc.headers.get("Retry-After")
+                    if delay is None:
+                        try:
+                            delay = json.loads(exc.read(128 * 1024)).get("retry_after")
+                        except (ValueError, AttributeError, OSError):
+                            delay = None
+                    seconds = retry_seconds(delay)
+                    DISCORD_READY = time.monotonic() + seconds
+                    LOG.warning("Discord check HTTP 429; cooldown_seconds=%s", seconds)
+                    raise Problem(429, f"Discord จำกัดคำขอชั่วคราว กรุณารอ {seconds} วินาทีแล้วลองใหม่", seconds) from None
+                LOG.warning("Discord check HTTP %s", code)
+                if code == 401:
+                    raise Problem(401, "การเข้าสู่ระบบ Discord หมดอายุหรือถูกยกเลิก กรุณาเข้าสู่ระบบใหม่") from None
+                if code in {403, 404}:
+                    raise Problem(403, "Discord ไม่อนุญาตให้เข้าถึง กรุณาเข้าสู่ระบบใหม่และตรวจยศ") from None
+                raise Problem(503, f"Discord ตอบกลับผิดปกติ (HTTP {code}) กรุณาลองใหม่ภายหลัง") from None
+            finally:
+                exc.close()
+        except (URLError, TimeoutError, OSError, ValueError):
+            LOG.warning("Discord check network/response failure")
+            raise Problem(503, "ติดต่อ Discord ไม่ได้ชั่วคราว กรุณาลองใหม่ภายหลัง") from None
 
 
 class Gallery:
@@ -374,6 +421,8 @@ class Gallery:
             status, body, headers = self.route(env)
         except Problem as exc:
             status, body, headers = exc.status, {"error": exc.message}, []
+            if exc.retry_after is not None:
+                headers.append(("Retry-After", str(exc.retry_after)))
         except Exception:
             # Do not log OAuth codes, tokens, request bodies or raw exception payloads.
             LOG.error("Gallery request failed; check storage/configuration and retry")
@@ -382,7 +431,7 @@ class Gallery:
             body = json.dumps(body, ensure_ascii=False).encode()
             headers.append(("Content-Type", "application/json; charset=utf-8"))
         headers.extend([("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"), ("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")])
-        if status == 429:
+        if status == 429 and not any(key == "Retry-After" for key, _ in headers):
             headers.append(("Retry-After", "60"))
         from http import HTTPStatus
         start_response(f"{status} {HTTPStatus(status).phrase}", headers)

@@ -24,7 +24,7 @@ const item = { id: 'a'.repeat(32), caption: '<script>bad()</script>', credit: 'b
 const reply = data => ({ ok: true, json: async () => data });
 
 test('public gallery preserves original images, renders text safely and uses only local media URLs', async () => {
-    const dom = await page('index.html', 'js/gallery.js', async () => reply({ items: [{ ...item, url: 'javascript:bad()' }], next_offset: null }));
+    const dom = await page('gallery.html', 'js/gallery.js', async () => reply({ items: [{ ...item, url: 'javascript:bad()' }], next_offset: null }));
     const doc = dom.window.document;
     assert.equal(doc.querySelectorAll('#gallery figure').length, 4);
     assert.equal(doc.querySelectorAll('#gallery script').length, 0);
@@ -38,7 +38,7 @@ test('public gallery preserves original images, renders text safely and uses onl
 });
 
 test('API failure retains legacy gallery and offers retry', async () => {
-    const dom = await page('index.html', 'js/gallery.js', async () => { throw new Error('offline'); });
+    const dom = await page('gallery.html', 'js/gallery.js', async () => { throw new Error('offline'); });
     assert.equal(dom.window.document.querySelectorAll('#gallery figure').length, 3);
     assert.equal(dom.window.document.querySelector('#gallery-more').hidden, false);
     assert.match(dom.window.document.querySelector('#gallery-message').textContent, /ชั่วคราว/);
@@ -78,5 +78,39 @@ test('admin preview uses compressed server media and edits carry CSRF but not im
     const update = calls.at(-1);
     assert.equal(update.options.headers['X-CSRF-Token'], 'csrf-test');
     assert.deepEqual(JSON.parse(update.options.body), { caption: 'updated', credit: 'builder', status: 'draft' });
+    dom.window.close();
+});
+
+
+test('homepage links to the gallery without fetching or embedding uploaded images', async () => {
+    let calls = 0;
+    const dom = await page('index.html', 'js/gallery.js', async () => { calls++; return reply({items: [item], next_offset: null}); });
+    const doc = dom.window.document;
+    assert.equal(calls, 0);
+    assert.equal(doc.querySelector('#gallery'), null);
+    assert.equal(doc.querySelector('script[src*="js/gallery.js"]'), null);
+    assert.ok(doc.querySelector('.nav-links a[href="gallery.html"]'));
+    assert.ok(doc.querySelector('#builds a[href="gallery.html"]'));
+    dom.window.close();
+});
+
+test('delete failure preserves image and cooldown prevents repeated writes', async () => {
+    let writes = 0;
+    const dom = await page('gallery-admin.html', 'js/gallery-admin.js', async (url, options) => {
+        if (url.endsWith('/session')) return reply({csrf: 'test'});
+        if (url.includes('/mine')) return reply({items: [item], next_offset: null});
+        writes++;
+        assert.equal(options.method, 'DELETE');
+        return {ok: false, status: 429, headers: {get: () => '30'}, json: async () => ({error: 'Discord จำกัดคำขอชั่วคราว'})};
+    });
+    dom.window.confirm = () => true;
+    const doc = dom.window.document;
+    const remove = [...doc.querySelectorAll('.gallery-actions button')].find(x => x.textContent === 'ลบภาพ');
+    remove.click(); await tick();
+    assert.equal(doc.querySelectorAll('.gallery-editor').length, 1);
+    assert.match(doc.querySelector('.gallery-editor [role="status"]').textContent, /Discord/);
+    remove.click(); await tick();
+    assert.equal(writes, 1);
+    assert.match(doc.querySelector('.gallery-editor [role="status"]').textContent, /วินาที/);
     dom.window.close();
 });
