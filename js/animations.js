@@ -17,7 +17,7 @@
                 if (!entry.isIntersecting) return;
                 const el = entry.target;
                 const type = el.dataset.animate || 'fade-up';
-                const base = 180;
+                const base = 280;
                 const stagger = el.dataset.stagger === 'true';
                 const delayStep = parseInt(el.dataset.staggerStep || '40', 10);
 
@@ -55,10 +55,10 @@
     function getInitial(type) {
         switch (type) {
             case 'fade-in': return 'translate3d(0,0,0)';
-            case 'fade-scale': return 'translate3d(0,0,0) scale(.98)';
+            case 'fade-scale': return 'translate3d(0,0,0) scale(.96)';
             case 'fade-down': return 'translate3d(0,-8px,0)';
             case 'fade-up':
-            default: return 'translate3d(0,12px,0)';
+            default: return 'translate3d(0,16px,0)';
         }
     }
 
@@ -93,7 +93,7 @@
             position: fixed; right: 1rem; bottom: 1rem; z-index: 9999;
             background: #161616; color: #fff; padding: .6rem .9rem;
             border-radius: var(--radius-md,6px); box-shadow: var(--shadow-lg,0 10px 15px -3px rgba(0,0,0,.08));
-            opacity: 0; transform: translate3d(0,12px,0); transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+            opacity: 0; transform: translate3d(0,16px,0); transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
             max-width: min(92vw,320px); font-size: .95rem; line-height: 1.5;
             border: 1px solid rgba(255,255,255,.08);
         `;
@@ -109,7 +109,7 @@
             const overlay = document.createElement('div');
             overlay.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:saturate(.96);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;`;
             const modal = document.createElement('div');
-            modal.style.cssText = `background:#fff;border:1px solid var(--border-subtle,#e0e0e0);border-radius:var(--radius-lg,8px);box-shadow:var(--shadow-lg);width:min(92vw,420px);overflow:hidden;transform:translate3d(0,12px,0);opacity:0;transition:transform 240ms var(--ease-out),opacity 240ms var(--ease-out);`;
+            modal.style.cssText = `background:#fff;border:1px solid var(--border-subtle,#e0e0e0);border-radius:var(--radius-lg,8px);box-shadow:var(--shadow-lg);width:min(92vw,420px);overflow:hidden;transform:translate3d(0,16px,0);opacity:0;transition:transform 240ms var(--ease-out),opacity 240ms var(--ease-out);`;
             const header = document.createElement('div');
             header.style.padding = '1.25rem 1.25rem .5rem';
             const h3 = document.createElement('h3');

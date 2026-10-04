@@ -150,6 +150,22 @@ document.addEventListener('DOMContentLoaded', () => {
             pendingList.append(card);
         });
     }
+
+    async function loadPending() {
+        try {
+            const [wl, bl] = await Promise.all([
+                controlApi('/requests/whitelist'),
+                controlApi('/requests/builder')
+            ]);
+            pendingItems = [...(wl.items || []), ...(bl.items || [])];
+            render();
+            notice.textContent = '';
+        } catch (e) {
+            notice.textContent = e.message;
+            if (window.dusitToast) window.dusitToast(e.message, {type:'danger'});
+        }
+    }
+
     refreshBtn.addEventListener('click', loadPending);
     typeFilter.addEventListener('change', render); if (searchInput.addEventListener) searchInput.addEventListener('input', render);
 

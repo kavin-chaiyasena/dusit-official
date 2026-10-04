@@ -1127,3 +1127,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .badge[data-type="danger"]  { background:#ffe7e9; color:#a2191f; border-color:#f2c9cd; }
 .badge[data-type="info"]    { background:#e6eff8; color:#0043ce; border-color:#c9dcf5; }
 .badge[data-type="neutral"] { background:#f4f4f4; color:#525252; border-color:#e0e0e0; }
+
+/* Extra subtle entrance helpers */
+.reveal[data-animate="fade-scale"] { transform: translate3d(0,0,0) scale(.96); }
+.reveal[data-animate="fade-down"]  { transform: translate3d(0,-12px,0); }
+.reveal[data-animate="fade-up"]    { transform: translate3d(0,16px,0); }
+.reveal[data-animate="fade-in"]    { transform: translate3d(0,0,0); }
