@@ -110,16 +110,37 @@
             overlay.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:saturate(.96);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;`;
             const modal = document.createElement('div');
             modal.style.cssText = `background:#fff;border:1px solid var(--border-subtle,#e0e0e0);border-radius:var(--radius-lg,8px);box-shadow:var(--shadow-lg);width:min(92vw,420px);overflow:hidden;transform:translate3d(0,12px,0);opacity:0;transition:transform 240ms var(--ease-out),opacity 240ms var(--ease-out);`;
-            modal.innerHTML = `
-                <div style="padding:1.25rem 1.25rem .5rem">
-                    <h3 style="margin:0;font-size:1.125rem;font-weight:600;letter-spacing:-.01em">${title}</h3>
-                    ${desc ? `<p style="margin:.5rem 0 0;color:var(--fg-secondary,#525252);line-height:1.6">${desc}</p>` : ''}
-                </div>
-                <div style="padding:1rem 1.25rem 1.25rem;display:flex;justify-content:flex-end;gap:.5rem;border-top:1px solid var(--bg-subtle,#f4f4f4);background:#fafafa">
-                    <button class="btn btn-secondary" id="dc-cancel">${opts.cancel || 'ยกเลิก'}</button>
-                    <button class="btn btn-primary" id="dc-ok">${opts.ok || 'ยืนยัน'}</button>
-                </div>
-            `;
+            const header = document.createElement('div');
+            header.style.padding = '1.25rem 1.25rem .5rem';
+            const h3 = document.createElement('h3');
+            h3.style.margin = '0';
+            h3.style.fontSize = '1.125rem';
+            h3.style.fontWeight = '600';
+            h3.style.letterSpacing = '-.01em';
+            h3.textContent = String(title || '');
+            header.appendChild(h3);
+            if (desc) {
+                const p = document.createElement('p');
+                p.style.margin = '.5rem 0 0';
+                p.style.color = 'var(--fg-secondary,#525252)';
+                p.style.lineHeight = '1.6';
+                p.textContent = String(desc);
+                header.appendChild(p);
+            }
+            const footer = document.createElement('div');
+            footer.style.cssText = 'padding:1rem 1.25rem 1.25rem;display:flex;justify-content:flex-end;gap:.5rem;border-top:1px solid var(--bg-subtle,#f4f4f4);background:#fafafa';
+            const cancelBtn = document.createElement('button');
+            cancelBtn.className = 'btn btn-secondary';
+            cancelBtn.id = 'dc-cancel';
+            cancelBtn.textContent = opts.cancel || 'ยกเลิก';
+            const okBtn = document.createElement('button');
+            okBtn.className = 'btn btn-primary';
+            okBtn.id = 'dc-ok';
+            okBtn.textContent = opts.ok || 'ยืนยัน';
+            footer.appendChild(cancelBtn);
+            footer.appendChild(okBtn);
+            modal.appendChild(header);
+            modal.appendChild(footer);
             overlay.appendChild(modal);
             document.body.appendChild(overlay);
             if (!reduceMotion) {
