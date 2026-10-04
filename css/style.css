@@ -1061,3 +1061,69 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     }
 
 }
+
+/* Subtle global motion defaults (respect reduced-motion) */
+:root {
+    --ease-out: cubic-bezier(.16,1,.3,1);
+    --ease-standard: cubic-bezier(.4,0,.2,1);
+    --ease-in: cubic-bezier(.4,0,1,1);
+    --dur-fast: 120ms;
+    --dur-base: 160ms;
+    --dur-medium: 240ms;
+    --dur-slow: 320ms;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --border-subtle: #e0e0e0;
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -4px rgba(0,0,0,.08);
+}
+
+/* Reveal utility */
+.reveal {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    will-change: transform, opacity;
+}
+
+/* Card micro-interaction */
+.card, .gallery-editor, .news-card, .changelog-item {
+    transition: transform var(--dur-base) var(--ease-standard), box-shadow var(--dur-base) var(--ease-standard), border-color var(--dur-base) var(--ease-standard);
+}
+.card:hover, .gallery-editor:hover, .news-card:hover, .changelog-item:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: 0 8px 24px -12px rgba(0,0,0,.25);
+    border-color: rgba(15,98,254,.18);
+}
+
+/* Buttons micro */
+.btn {
+    transition: transform var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), opacity var(--dur-fast) var(--ease-standard);
+}
+.btn:hover { transform: translate3d(0,-1px,0); }
+.btn:active { transform: translate3d(0,0,0); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .reveal { transform: none !important; opacity: 1 !important; }
+}
+
+/* Badges */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .15rem .5rem;
+    border-radius: var(--radius-full,999px);
+    font-size: .75rem;
+    line-height: 1;
+    border: 1px solid transparent;
+}
+.badge[data-type="success"] { background:#e7f6ec; color:#0f7b3e; border-color:#c6e9d3; }
+.badge[data-type="warn"]    { background:#fff4dc; color:#7a5a00; border-color:#f2e3b8; }
+.badge[data-type="danger"]  { background:#ffe7e9; color:#a2191f; border-color:#f2c9cd; }
+.badge[data-type="info"]    { background:#e6eff8; color:#0043ce; border-color:#c9dcf5; }
+.badge[data-type="neutral"] { background:#f4f4f4; color:#525252; border-color:#e0e0e0; }
