@@ -16,6 +16,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
+try:
+    from control_proxy import ControlProxyHandler
+except Exception:
+    ControlProxyHandler = None
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = Path(os.environ.get("DUSIT_PUBLIC_DATA_DIR", str(REPO_ROOT / "data")))
 PUBLICATIONS_ROOT = Path(os.environ.get("DUSIT_PUBLICATIONS_ROOT", str(REPO_ROOT / "runtime-publications")))
