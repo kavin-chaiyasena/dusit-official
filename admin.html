@@ -16,6 +16,7 @@
             <a class="logo" href="index.html">DUSITCHINTANA</a>
             <div class="nav-links">
                 <a href="gallery.html">ดู Gallery</a>
+                <a href="gallery-admin.html">จัดการภาพ</a>
                 <a href="admin.html" aria-current="page">Admin</a>
             </div>
         </div>
@@ -27,7 +28,7 @@
         </div>
         <p>Admin Panel · ใช้ร่วมกับ Discord Approval Bot</p>
         <p id="notice" role="status" aria-live="polite">กำลังตรวจสอบการเข้าสู่ระบบ…</p>
-        <a id="login" class="btn btn-primary" href="/api/gallery/auth/login" hidden>เข้าสู่ระบบด้วย Discord</a>
+        <a id="login" class="btn btn-primary" href="/api/gallery/auth/login?next=admin" hidden>เข้าสู่ระบบด้วย Discord</a>
         <noscript>กรุณาเปิด JavaScript เพื่อใช้ Dashboard</noscript>
         <div id="workspace" hidden>
             <div class="gallery-upload">
@@ -41,13 +42,16 @@
                             <option value="builder">Builder</option>
                         </select>
                     </label>
+                    <label>ค้นหา
+                        <input id="search" type="search" placeholder="ชื่อ Minecraft / Discord / เลขคำขอ">
+                    </label>
                 </div>
                 <div id="pending-list" class="gallery-admin-grid"></div>
                 <button id="refresh" class="btn btn-secondary" type="button">รีเฟรช</button>
             </div>
         </div>
     </main>
-    <script src="js/dashboard.js"></script>
+    <script src="js/dashboard.js?v=20261005-1"></script>
     <script src="js/animations.js?v=20251004-1"></script>
 </body>
 </html>

@@ -153,6 +153,15 @@ Keep public JavaScript public-safe. Anything in frontend code can be read by any
 
 ## Backend boundary
 
+The protected approval dashboard is available at `/admin.html` (also
+`/dashboard.html`). It uses the existing Discord OAuth session and delegates
+decisions to the bot, which checks the exact `ADMIN_ROLE_ID` used by Discord
+commands. DusitTelecom alone does not grant approval permission. Gallery writes
+still require the exact DusitTelecom role and image ownership.
+
+See [Control dashboard deployment and recovery](backend/CONTROL_DASHBOARD.md).
+Static deployment alone does not install or activate this gateway.
+
 The deployed backend is public and read-only. Future Discord OAuth, admin panels, whitelist actions, or bot/database integration must be designed as a separate protected backend surface first.
 
 Do not add write actions such as approve/reject, role changes, or whitelist changes until these exist:

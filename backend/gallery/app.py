@@ -26,6 +26,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from PIL import Image, ImageOps, UnidentifiedImageError, features
+from backend.control_proxy import control_request
 
 PREFIX = "/api/gallery"
 COOKIE = "__Host-dusit_gallery"
@@ -143,7 +144,7 @@ def discord_request(path, token=None, form=None):
 class Gallery:
     def __init__(self, db_path, origin, guild_id, client_id, client_secret,
                  role_id="1348676163811410001", quota=512 * 1024 * 1024,
-                 discord=discord_request):
+                 discord=discord_request, control=control_request):
         parsed = urlsplit(origin)
         if parsed.scheme != "https" or not parsed.netloc or parsed.path or parsed.query or parsed.fragment or parsed.username:
             raise ValueError("GALLERY_ORIGIN must be an HTTPS origin without a trailing slash")
@@ -154,6 +155,7 @@ class Gallery:
         self.db_path, self.origin = str(db_path), origin
         self.guild, self.client, self.secret, self.role = guild_id, client_id, client_secret, role_id
         self.quota, self.discord = int(quota), discord
+        self.control = control
         self.sessions, self.states, self.rates = {}, {}, {}
         self.lock, self.encoder = threading.RLock(), threading.BoundedSemaphore(1)
         with self.db() as conn:
@@ -211,7 +213,7 @@ class Gallery:
                 raise Problem(429, "ทำรายการถี่เกินไป กรุณารอสักครู่")
             self.rates[key] = (started, count + 1)
 
-    def session(self, env, write=False):
+    def session(self, env, write=False, gallery=True):
         sid = self.cookies(env).get(COOKIE, "")
         with self.lock:
             now = time.time()
@@ -224,15 +226,50 @@ class Gallery:
                 raise Problem(403, "คำขอไม่ถูกต้อง กรุณาโหลดหน้าใหม่")
             self.rate(session["user"])
         # Recheck every write. Read-only admin checks may use a 60-second cache.
-        if write or session["checked"] < now - 60:
+        if gallery and (write or not session.get("gallery_authorized", True) or session["checked"] < now - 60):
             self.authorize(session["token"], session["user"])
             session["checked"] = time.time()
+            session["gallery_authorized"] = True
         return session
 
-    def authorize(self, token, expected_user):
+    def authorize(self, token, expected_user, gallery=True):
         member = self.discord(f"users/@me/guilds/{self.guild}/member", token=token)
-        if member.get("user", {}).get("id") != expected_user or self.role not in member.get("roles", []) or member.get("pending", False):
+        if member.get("user", {}).get("id") != expected_user or member.get("pending", False):
+            raise Problem(403, "ต้องเป็นสมาชิกเซิร์ฟเวอร์ Discord")
+        if gallery and self.role not in member.get("roles", []):
             raise Problem(403, "ต้องเป็นสมาชิกที่มียศ DusitTelecom จึงจัดการภาพได้")
+
+    def control_route(self, env):
+        path, method = env.get("PATH_INFO", ""), env["REQUEST_METHOD"]
+        if method not in {"GET", "POST"}:
+            raise Problem(405, "วิธีเรียก API ไม่ถูกต้อง")
+        session = self.session(env, write=method == "POST", gallery=False)
+        self.rate("control:" + session["user"], 60)
+        if path == "/api/control/session" and method == "GET":
+            status, payload = self.control("GET", "/control/session", session["user"])
+            if status == 200:
+                payload = {**payload, "csrf": session["csrf"]}
+            return status, payload, []
+        read = re.fullmatch(r"/api/control/requests/(whitelist|builder)(?:/[1-9][0-9]*)?", path)
+        write = re.fullmatch(r"/api/control/(whitelist|builder)/[1-9][0-9]*/(approve|reject)", path)
+        if not ((method == "GET" and read) or (method == "POST" and write)):
+            raise Problem(404, "ไม่พบรายการ")
+        body = None
+        if method == "POST":
+            try:
+                supplied = json.loads(self.body(env, 8192))
+                if not isinstance(supplied, dict):
+                    raise ValueError()
+                note = supplied.get("note", "")
+                if not isinstance(note, str) or len(note) > 1000:
+                    raise ValueError()
+            except (ValueError, UnicodeError):
+                raise Problem(400, "บันทึกต้องเป็นข้อความไม่เกิน 1,000 ตัวอักษร") from None
+            # Identity always comes from the server-side session, never the request.
+            body = {"note": note}
+        status, payload = self.control(method, path.replace("/api/control", "/control", 1),
+                                       session["user"], body)
+        return status, payload, []
 
     def body(self, env, maximum):
         try:
@@ -342,9 +379,15 @@ class Gallery:
     def route(self, env):
         path, method = env.get("PATH_INFO", ""), env["REQUEST_METHOD"]
         headers = []
+        if path.startswith("/api/control/"):
+            return self.control_route(env)
         if path == PREFIX + "/auth/login" and method == "GET":
             self.rate("oauth:" + env.get("REMOTE_ADDR", ""), 20)
             state = secrets.token_urlsafe(32)
+            target = parse_qs(env.get("QUERY_STRING", "")).get("next", ["gallery"])[0]
+            target = "admin" if target == "admin" else "gallery"
+            # Prefix is part of the random state, protected by the OAuth cookie.
+            state = target + "." + state
             with self.lock:
                 self.states = {k: v for k, v in self.states.items() if v > time.time()}
                 if len(self.states) >= 256:
@@ -364,7 +407,12 @@ class Gallery:
             auth = self.discord("oauth2/token", form={"grant_type": "authorization_code", "code": query["code"][0], "redirect_uri": self.origin + PREFIX + "/auth/callback", "client_id": self.client, "client_secret": self.secret})
             token = auth["access_token"]
             user = self.discord("users/@me", token=token)["id"]
-            self.authorize(token, user)
+            admin = state.startswith("admin.")
+            self.authorize(token, user, gallery=not admin)
+            if admin:
+                status, payload = self.control("GET", "/control/session", user)
+                if status != 200:
+                    raise Problem(status, payload.get("error", "ตรวจสอบสิทธิ์ไม่สำเร็จ"))
             lifetime = max(1, min(8 * 3600, int(auth["expires_in"])))
             sid = secrets.token_urlsafe(32)
             with self.lock:
@@ -373,8 +421,8 @@ class Gallery:
                     raise Problem(503, "จำนวนผู้ใช้ชั่วคราวเต็ม กรุณาลองภายหลัง")
                 old_sid = self.cookies(env).get(COOKIE, "")
                 self.sessions.pop(old_sid, None)
-                self.sessions[sid] = {"token": token, "user": user, "csrf": secrets.token_urlsafe(32), "expires": time.time() + lifetime, "checked": time.time()}
-            return 302, b"", [self.cookie(COOKIE, sid, lifetime), self.cookie(OAUTH_COOKIE, "", 0), ("Location", "/gallery-admin.html")]
+                self.sessions[sid] = {"token": token, "user": user, "csrf": secrets.token_urlsafe(32), "expires": time.time() + lifetime, "checked": time.time(), "gallery_authorized": not admin}
+            return 302, b"", [self.cookie(COOKIE, sid, lifetime), self.cookie(OAUTH_COOKIE, "", 0), ("Location", "/admin.html" if admin else "/gallery-admin.html")]
         if path == PREFIX + "/public" and method in {"GET", "HEAD"}:
             return 200, self.listing(env), headers
         media = re.fullmatch(re.escape(PREFIX) + r"/media/([a-f0-9]{32})/(image|thumb)", path)
