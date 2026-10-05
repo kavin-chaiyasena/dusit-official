@@ -73,6 +73,8 @@ jobs:
           node --check js/publications.js
           node --check js/gallery.js
           node --check js/gallery-admin.js
+          node --check js/dashboard.js
+          bash -n backend/gallery/install-control.sh
           python3 -m unittest discover -s backend -p 'test_*.py' -v
           python3 backend/validate_public_data.py
 
@@ -81,7 +83,7 @@ jobs:
       - name: Test publication rendering
         run: |
           npm ci --prefix tests --no-audit --no-fund
-          node --test tests/publications.test.cjs tests/gallery.test.cjs
+          node --test tests/publications.test.cjs tests/gallery.test.cjs tests/dashboard.test.cjs
 
       - name: Preflight backend prototype
         run: |

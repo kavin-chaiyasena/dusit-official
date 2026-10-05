@@ -16,12 +16,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
-try:
-    from control_proxy import ControlProxyHandler
-except Exception:
-    ControlProxyHandler = None
-
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = Path(os.environ.get("DUSIT_PUBLIC_DATA_DIR", str(REPO_ROOT / "data")))
 PUBLICATIONS_ROOT = Path(os.environ.get("DUSIT_PUBLICATIONS_ROOT", str(REPO_ROOT / "runtime-publications")))
@@ -159,32 +153,6 @@ class ReadOnlyHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         route = normalize_route(self.path)
-        if route.startswith("/api/control/"):
-            if ControlProxyHandler is not None:
-                # reuse proxy logic inline via subclass behavior? easier: instantiate proxy
-                try:
-                    proxy = ControlProxyHandler.__new__(ControlProxyHandler)
-                    proxy.path = self.path
-                    proxy.headers = self.headers
-                    proxy.rfile = self.rfile
-                    proxy.wfile = self.wfile
-                    proxy.command = self.command
-                    proxy.request_version = self.request_version
-                    proxy.close_connection = self.close_connection
-                    if self.command == "GET":
-                        proxy.do_GET()
-                    elif self.command == "POST":
-                        proxy.do_POST()
-                    elif self.command == "OPTIONS":
-                        proxy.do_OPTIONS()
-                    else:
-                        self.send_json({"error": "method_not_allowed"}, 405)
-                except Exception:
-                    self.send_json({"error": "proxy_error"}, 502)
-                return
-            else:
-                self.send_json({"error": "control_not_configured"}, 503)
-                return
         if route == "/api/health":
             self.send_json({"status": "ok", "mode": "read-only", "updated_at": utc_now()})
         elif route == "/api/public/status":
@@ -310,3 +278,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

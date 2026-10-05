@@ -83,6 +83,11 @@ logout works without calling Discord. Writes are capped at 30/user/minute.
 
 ## Proposed installation (manual, not performed by this change)
 
+The Gallery package also requires `backend/control_proxy.py` at
+`/opt/dusit-gallery/backend/control_proxy.py`. This is a private loopback client;
+it does not expose a public HTTP handler. Existing Gallery installations should
+use [the control gateway rollout](../CONTROL_DASHBOARD.md) to activate approvals.
+
 1. Review the current `nginx -T`, service accounts, free disk/RAM and loopback port
    availability. Port 8082 and `/opt/dusit-gallery` below are proposed new targets,
    not claims about the live machine. Confirm Guild ID; do not infer it from a

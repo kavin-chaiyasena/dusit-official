@@ -14,15 +14,24 @@ cd "$gallery_source/../.."
 install -d -m 0700 /root/maintenance
 rollback_dir="$(mktemp -d /root/maintenance/dusit-gallery-update.XXXXXXXX)"
 cp -a /opt/dusit-gallery/backend/gallery "$rollback_dir/gallery"
+if test -f /opt/dusit-gallery/backend/control_proxy.py; then
+    cp -a /opt/dusit-gallery/backend/control_proxy.py "$rollback_dir/control_proxy.py"
+fi
 cd /opt/dusit-gallery
 "$gallery_python" -m backend.gallery.backup /var/lib/dusit-gallery/gallery.sqlite3 "$rollback_dir/gallery-before.sqlite3"
 echo "Previous backend and verified database backup: $rollback_dir"
 rollback_backend() {
     echo "Update failed; restoring previous backend from $rollback_dir/gallery" >&2
     cp -a "$rollback_dir/gallery/." /opt/dusit-gallery/backend/gallery/
+    if test -f "$rollback_dir/control_proxy.py"; then
+        cp -a "$rollback_dir/control_proxy.py" /opt/dusit-gallery/backend/control_proxy.py
+    else
+        rm -f -- /opt/dusit-gallery/backend/control_proxy.py
+    fi
     systemctl restart dusit-gallery.service
 }
 trap rollback_backend ERR
+install -m 0644 "$gallery_source/../control_proxy.py" /opt/dusit-gallery/backend/control_proxy.py
 for module in app.py backup.py scheduled_backup.py __init__.py; do
     install -m 0644 "$gallery_source/$module" "/opt/dusit-gallery/backend/gallery/$module"
 done

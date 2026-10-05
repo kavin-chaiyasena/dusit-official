@@ -1,187 +1,180 @@
 document.addEventListener('DOMContentLoaded', () => {
     const $ = id => document.getElementById(id);
-    const notice = $('notice');
-    const login = $('login');
-    const logout = $('logout');
-    const workspace = $('workspace');
-    const pendingList = $('pending-list');
-    const refreshBtn = $('refresh');
-    const typeFilter = $('type-filter');
-    const searchInput = $('search') || (()=>{const i=document.createElement('input');i.id='search';i.placeholder='ค้นหา (ชื่อ MC/Discord/ID/เหตุผล)';i.style.minWidth='240px';return i;})();
-    const filterWrap = document.querySelector('.feed-filters'); if (filterWrap && !filterWrap.contains(searchInput)) { filterWrap.appendChild(searchInput); }
+    const notice = $('notice'), login = $('login'), logout = $('logout');
+    const workspace = $('workspace'), pendingList = $('pending-list');
+    const refresh = $('refresh'), typeFilter = $('type-filter'), search = $('search');
+    let csrf = '', items = [], loading = false, deciding = false, dataReady = false;
 
-    let csrf = '';
-    let pendingItems = [];
-
-    function formatDate(s) {
-        if (!s) return '';
-        try {
-            const d = new Date(s);
-            return new Intl.DateTimeFormat('th-TH', {
-                dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok'
-            }).format(d);
-        } catch (e) { return s; }
+    function formatDate(value) {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('th-TH', {
+            dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok'
+        }).format(date);
     }
 
     async function api(path, options = {}) {
         const headers = { ...(options.headers || {}) };
-        if (options.method && options.method !== 'GET') {
+        if (options.method === 'POST') {
+            headers['Content-Type'] = 'application/json';
             headers['X-CSRF-Token'] = csrf;
         }
-        const res = await fetch('/api/gallery' + path, {
+        const response = await fetch(path, {
             ...options, headers, credentials: 'same-origin', cache: 'no-store',
             signal: AbortSignal.timeout(60000)
         });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || 'API error');
-        return data;
-    }
-
-    async function controlApi(path, options = {}) {
-        const headers = { ...(options.headers || {}) };
-        if (options.method && options.method !== 'GET') {
-            headers['Content-Type'] = 'application/json';
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data || data.success === false) {
+            const error = new Error(data?.error || data?.detail || data?.code ||
+                `เชื่อมต่อ API ไม่สำเร็จ (HTTP ${response.status})`);
+            error.status = response.status;
+            throw error;
         }
-        const res = await fetch('/api/control' + path, {
-            ...options, headers, credentials: 'same-origin', cache: 'no-store',
-            signal: AbortSignal.timeout(60000)
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || 'Control API error');
         return data;
-    }
-
-    function statusBadge(st) {
-        const span = document.createElement('span');
-        span.className = 'badge';
-        const map = { PENDING:'warn', APPROVED:'success', REJECTED:'danger', CANCELLED:'neutral' };
-        span.dataset.type = map[st] || 'neutral';
-        span.textContent = st;
-        return span;
-    }
-
-    function copyText(t) {
-        try { navigator.clipboard.writeText(t); window.dusitToast && window.dusitToast('คัดลอกแล้ว'); } catch(e){}
     }
 
     function render() {
         pendingList.replaceChildren();
-        const q = (searchInput.value || '').toLowerCase().trim();
-        const filtered = pendingItems.filter(it => {
-            if (typeFilter.value && it.type !== typeFilter.value) return false;
-            if (!q) return true;
-            return [it.minecraft_name, it.discord_name, String(it.discord_user_id), it.reason||''].join(' ').toLowerCase().includes(q);
-        });
-        if (filtered.length === 0) {
-            const p = document.createElement('p');
-            p.textContent = 'ไม่พบคำขอที่ตรงเงื่อนไข';
-            pendingList.append(p);
-            return;
+        if (!dataReady) return;
+        const query = search.value.toLowerCase().trim();
+        const selected = items.filter(item =>
+            (!typeFilter.value || item.type === typeFilter.value) &&
+            (!query || [item.id, item.minecraft_name, item.discord_name, item.discord_user_id, item.reason]
+                .join(' ').toLowerCase().includes(query)));
+        if (!selected.length) {
+            const empty = document.createElement('p');
+            empty.textContent = items.length ? 'ไม่พบคำขอที่ตรงเงื่อนไข' : 'ไม่มีคำขอที่รออนุมัติ';
+            pendingList.append(empty);
         }
-        filtered.forEach(it => {
+        for (const item of selected) {
             const card = document.createElement('article');
-            card.className = 'gallery-editor reveal';
-            card.dataset.animate = 'fade-up';
-            const h = document.createElement('h3');
-            h.textContent = it.type === 'whitelist' ? `Whitelist #${it.id} — ${it.minecraft_name}` : `Builder #${it.id} — ${it.minecraft_name}`;
-            card.append(h);
+            card.className = 'gallery-editor';
+            const heading = document.createElement('h3');
+            heading.textContent = `${item.type === 'whitelist' ? 'Whitelist' : 'Builder'} #${item.id} — ${item.minecraft_name}`;
             const meta = document.createElement('p');
-            meta.append(statusBadge(it.status), document.createTextNode(' · '), document.createTextNode(`${it.discord_name} (${it.discord_user_id}) · ${formatDate(it.created_at)}`));
-            card.append(meta);
-            if (it.type === 'whitelist' && it.reason) {
-                const r = document.createElement('p');
-                r.textContent = 'เหตุผล: ' + it.reason;
-                card.append(r);
+            meta.textContent = `${item.status} · ${item.discord_name} (${item.discord_user_id}) · ${formatDate(item.created_at)}`;
+            card.append(heading, meta);
+            if (item.reason) {
+                const reason = document.createElement('p');
+                reason.textContent = 'เหตุผล: ' + item.reason;
+                card.append(reason);
             }
-            if (it.type === 'builder' && it.answers) {
-                const pre = document.createElement('pre');
-                pre.textContent = JSON.stringify(it.answers, null, 2);
-                card.append(pre);
+            if (item.answers) {
+                for (const [question, answer] of Object.entries(item.answers)) {
+                    const line = document.createElement('p');
+                    line.textContent = `${question}: ${answer}`;
+                    card.append(line);
+                }
             }
-            const actions = document.createElement('div');
-            actions.className = 'gallery-actions';
-            const approve = document.createElement('button');
-            approve.className = 'btn btn-primary';
-            approve.textContent = 'อนุมัติ';
-            const reject = document.createElement('button');
-            reject.className = 'btn btn-secondary';
-            reject.textContent = 'ปฏิเสธ';
-            const copy = document.createElement('button');
-            copy.className = 'btn btn-tertiary';
-            copy.textContent = 'คัดลอกข้อมูล';
-            copy.type = 'button';
-            copy.onclick = () => copyText(JSON.stringify(it));
             const note = document.createElement('input');
             note.type = 'text';
-            note.placeholder = 'เหตุผล/บันทึก (ไม่บังคับ)';
-            note.style.marginLeft = '8px';
-            note.style.flex = '1';
-            note.style.minWidth = '160px';
-            actions.append(approve, reject, copy, note);
-            const decided = it.status !== 'PENDING';
-            approve.disabled = decided; reject.disabled = decided;
-            approve.addEventListener('click', async () => {
-                const ok = await (window.dusitConfirm ? window.dusitConfirm('อนุมัติคำขอ', `อนุมัติ ${it.minecraft_name} (${it.type}) ใช่หรือไม่?`) : Promise.resolve(confirm('อนุมัติ?')));
-                if (!ok) return;
-                approve.disabled = true; reject.disabled = true;
-                try {
-                    await controlApi(`/${it.type}/${it.id}/approve`, { method: 'POST', body: JSON.stringify({ note: note.value }) });
-                    await loadPending();
-                    window.dusitToast && window.dusitToast('อนุมัติเรียบร้อย', {type:'success'});
-                } catch (e) {
-                    notice.textContent = e.message; window.dusitToast && window.dusitToast(e.message, {type:'danger'});
-                    if (!decided) { approve.disabled=false; reject.disabled=false; }
-                }
-            });
-            reject.addEventListener('click', async () => {
-                const ok = await (window.dusitConfirm ? window.dusitConfirm('ปฏิเสธคำขอ', `ปฏิเสธ ${it.minecraft_name} (${it.type}) ใช่หรือไม่?`) : Promise.resolve(confirm('ปฏิเสธ?')));
-                if (!ok) return;
-                approve.disabled = true; reject.disabled = true;
-                try {
-                    await controlApi(`/${it.type}/${it.id}/reject`, { method: 'POST', body: JSON.stringify({ note: note.value }) });
-                    await loadPending();
-                    window.dusitToast && window.dusitToast('ปฏิเสธเรียบร้อย', {type:'warn'});
-                } catch (e) {
-                    notice.textContent = e.message; window.dusitToast && window.dusitToast(e.message, {type:'danger'});
-                    if (!decided) { approve.disabled=false; reject.disabled=false; }
-                }
-            });
-            card.append(actions);
+            note.maxLength = 1000;
+            note.placeholder = 'เหตุผล / บันทึก (ไม่บังคับ)';
+            note.setAttribute('aria-label', `บันทึกสำหรับ ${item.type} #${item.id}`);
+            const actions = document.createElement('div');
+            actions.className = 'gallery-actions';
+            for (const [action, label, style] of [
+                ['approve', 'อนุมัติ', 'btn-primary'], ['reject', 'ปฏิเสธ', 'btn-secondary']
+            ]) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'btn ' + style;
+                button.textContent = label;
+                button.disabled = deciding;
+                button.addEventListener('click', () => decide(item, action, note.value));
+                actions.append(button);
+            }
+            card.append(note, actions);
             pendingList.append(card);
-        });
+        }
     }
 
     async function loadPending() {
+        if (loading) return false;
+        loading = true;
+        dataReady = false;
+        refresh.disabled = true;
+        pendingList.setAttribute('aria-busy', 'true');
+        notice.textContent = 'กำลังโหลดคำขอ…';
+        pendingList.querySelectorAll('button').forEach(button => { button.disabled = true; });
         try {
-            const [wl, bl] = await Promise.all([
-                controlApi('/requests/whitelist'),
-                controlApi('/requests/builder')
+            const [whitelist, builder] = await Promise.all([
+                api('/api/control/requests/whitelist'), api('/api/control/requests/builder')
             ]);
-            pendingItems = [...(wl.items || []), ...(bl.items || [])];
+            if (!Array.isArray(whitelist.items) || !Array.isArray(builder.items)) {
+                throw new Error('ข้อมูลคำขอจาก API ไม่ถูกต้อง');
+            }
+            items = [...whitelist.items, ...builder.items];
+            dataReady = true;
             render();
-            notice.textContent = '';
-        } catch (e) {
-            notice.textContent = e.message;
-            if (window.dusitToast) window.dusitToast(e.message, {type:'danger'});
+            notice.textContent = `รออนุมัติ ${items.length} คำขอ`;
+            return true;
+        } catch (error) {
+            // Do not turn a failed request into an empty list or enable stale decisions.
+            items = [];
+            pendingList.replaceChildren();
+            notice.textContent = error.message + ' · กดรีเฟรชเพื่อลองใหม่';
+            if (error.status === 401) {
+                workspace.hidden = true;
+                login.hidden = false;
+            }
+            return false;
+        } finally {
+            loading = false;
+            refresh.disabled = deciding;
+            pendingList.setAttribute('aria-busy', 'false');
         }
     }
 
-    refreshBtn.addEventListener('click', loadPending);
-    typeFilter.addEventListener('change', render); if (searchInput.addEventListener) searchInput.addEventListener('input', render);
+    async function decide(item, action, note) {
+        if (deciding || loading || !confirm(`${action === 'approve' ? 'อนุมัติ' : 'ปฏิเสธ'} ${item.minecraft_name} ใช่หรือไม่?`)) return;
+        deciding = true;
+        refresh.disabled = true;
+        pendingList.querySelectorAll('button').forEach(button => { button.disabled = true; });
+        let message;
+        try {
+            const result = await api(`/api/control/${item.type}/${item.id}/${action}`, {
+                method: 'POST', body: JSON.stringify({ note })
+            });
+            message = action === 'approve' ? 'อนุมัติแล้ว' : 'ปฏิเสธแล้ว';
+            if (result.reconciliation_required || result.role_sync_ok === false) {
+                message += ' · ต้องตรวจสอบผลต่อ: ' + (result.role_detail || 'การให้สิทธิ์ยังไม่ครบ');
+            }
+            if (result.warnings?.length) message += ' · ' + result.warnings.join(' · ');
+        } catch (error) {
+            message = error.message;
+        } finally {
+            deciding = false;
+        }
+        const refreshed = await loadPending();
+        notice.textContent = message + (refreshed ? '' : ' · โหลดสถานะล่าสุดไม่สำเร็จ กรุณารีเฟรช');
+    }
 
-    api('/session').then(s => {
-        csrf = s.csrf;
+    refresh.addEventListener('click', loadPending);
+    typeFilter.addEventListener('change', render);
+    search.addEventListener('input', render);
+
+    api('/api/control/session').then(session => {
+        csrf = session.csrf;
         workspace.hidden = false;
         logout.hidden = false;
         login.hidden = true;
-        loadPending();
-    }).catch(() => {
-        notice.textContent = 'กรุณาเข้าสู่ระบบ';
-        login.hidden = false;
+        return loadPending();
+    }).catch(error => {
+        notice.textContent = error.message;
+        login.hidden = error.status !== 401;
     });
 
     logout.addEventListener('click', async () => {
-        try { await api('/logout', { method: 'POST' }); } catch (e) {}
-        workspace.hidden = true; logout.hidden = true; login.hidden = false;
+        try {
+            await api('/api/gallery/logout', { method: 'POST', body: '{}' });
+            items = [];
+            pendingList.replaceChildren();
+            workspace.hidden = true;
+            logout.hidden = true;
+            login.hidden = false;
+            notice.textContent = 'ออกจากระบบแล้ว';
+        } catch (error) {
+            notice.textContent = error.message;
+        }
     });
 });
