@@ -7,8 +7,9 @@ PR supplies persistent editor drafts, optional triggers, selected messages/threa
 supplements, copied PDF/images and revision/withdrawal control. Changelog consumes
 the bot's existing GitHub source and technical lifecycle events with evidence labels.
 
-New pages: news.html (archive and ?id= detail), changelog.html. Existing Carbon gray
-theme retained. Old example news removed. Static seeds intentionally contain no news.
+New pages: news.html (archive and ?id= detail), changelog.html. The site now uses a
+Minecraft-inspired theme with a lightweight parallax background. Old example news
+removed. Static seeds intentionally contain no news.
 
 Runtime API and Nginx integration must be installed before normal use. Public
 catalog and media live in /var/lib/dusit-publications and survive static deploys.

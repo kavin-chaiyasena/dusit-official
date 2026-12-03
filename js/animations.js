@@ -86,20 +86,24 @@
 
     function createToastEl(msg, opts) {
         const el = document.createElement('div');
+        el.className = 'dusit-toast';
         el.textContent = msg;
         el.setAttribute('role', 'status');
         el.setAttribute('aria-live', 'polite');
         el.style.cssText = `
             position: fixed; right: 1rem; bottom: 1rem; z-index: 9999;
-            background: #161616; color: #fff; padding: .6rem .9rem;
+            background: var(--mc-layer-01,#161616); color: var(--mc-text-primary,#fff); padding: .6rem .9rem;
             border-radius: var(--radius-md,6px); box-shadow: var(--shadow-lg,0 10px 15px -3px rgba(0,0,0,.08));
             opacity: 0; transform: translate3d(0,16px,0); transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
             max-width: min(92vw,320px); font-size: .95rem; line-height: 1.5;
-            border: 1px solid rgba(255,255,255,.08);
+            border: 1px solid var(--mc-border-subtle,rgba(255,255,255,.08));
         `;
         if (opts.type === 'success') el.style.background = '#24a148';
         if (opts.type === 'danger') el.style.background = '#da1e28';
-        if (opts.type === 'warn') el.style.background = '#f1c21b'; el.style.color = '#161616';
+        if (opts.type === 'warn') {
+            el.style.background = '#f1c21b';
+            el.style.color = '#161616';
+        }
         return el;
     }
 
@@ -107,9 +111,11 @@
     window.dusitConfirm = function (title, desc, opts = {}) {
         return new Promise((resolve) => {
             const overlay = document.createElement('div');
+            overlay.className = 'dusit-confirm-overlay';
             overlay.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:saturate(.96);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;`;
             const modal = document.createElement('div');
-            modal.style.cssText = `background:#fff;border:1px solid var(--border-subtle,#e0e0e0);border-radius:var(--radius-lg,8px);box-shadow:var(--shadow-lg);width:min(92vw,420px);overflow:hidden;transform:translate3d(0,16px,0);opacity:0;transition:transform 240ms var(--ease-out),opacity 240ms var(--ease-out);`;
+            modal.className = 'dusit-confirm-modal';
+            modal.style.cssText = `color:var(--mc-text-primary,#161616);background:var(--mc-layer-01,#fff);border:1px solid var(--mc-border-subtle,#e0e0e0);border-radius:var(--radius-lg,8px);box-shadow:var(--shadow-lg);width:min(92vw,420px);overflow:hidden;transform:translate3d(0,16px,0);opacity:0;transition:transform 240ms var(--ease-out),opacity 240ms var(--ease-out);`;
             const header = document.createElement('div');
             header.style.padding = '1.25rem 1.25rem .5rem';
             const h3 = document.createElement('h3');
@@ -117,18 +123,19 @@
             h3.style.fontSize = '1.125rem';
             h3.style.fontWeight = '600';
             h3.style.letterSpacing = '-.01em';
+            h3.style.color = 'var(--mc-text-primary,#161616)';
             h3.textContent = String(title || '');
             header.appendChild(h3);
             if (desc) {
                 const p = document.createElement('p');
                 p.style.margin = '.5rem 0 0';
-                p.style.color = 'var(--fg-secondary,#525252)';
+                p.style.color = 'var(--mc-text-secondary,#525252)';
                 p.style.lineHeight = '1.6';
                 p.textContent = String(desc);
                 header.appendChild(p);
             }
             const footer = document.createElement('div');
-            footer.style.cssText = 'padding:1rem 1.25rem 1.25rem;display:flex;justify-content:flex-end;gap:.5rem;border-top:1px solid var(--bg-subtle,#f4f4f4);background:#fafafa';
+            footer.style.cssText = 'padding:1rem 1.25rem 1.25rem;display:flex;justify-content:flex-end;gap:.5rem;border-top:1px solid var(--mc-border-subtle,#f4f4f4);background:var(--mc-layer-02,#fafafa)';
             const cancelBtn = document.createElement('button');
             cancelBtn.className = 'btn btn-secondary';
             cancelBtn.id = 'dc-cancel';

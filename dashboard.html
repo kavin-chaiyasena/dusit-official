@@ -7,49 +7,117 @@
     <meta name="referrer" content="no-referrer">
     <title>Central Approval Dashboard | Dusitchintana</title>
     <link rel="icon" href="favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="css/style.css?v=20260907-3">
+    <link rel="stylesheet" href="css/style.css?v=20260907-4">
     <link rel="stylesheet" href="css/gallery-panel.css?v=20260908-2">
+    <link rel="stylesheet" href="css/mc-theme.css?v=20261203-2">
+    <link rel="stylesheet" href="css/admin-control.css?v=20261203-2">
 </head>
-<body>
+<body class="mc-page">
+    <div class="mc-decor" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <nav aria-label="เมนูหลัก">
         <div class="container">
             <a class="logo" href="index.html">DUSITCHINTANA</a>
             <div class="nav-links">
                 <a href="gallery.html">ดู Gallery</a>
+                <a href="gallery-admin.html">จัดการภาพ</a>
                 <a href="dashboard.html" aria-current="page">Dashboard</a>
             </div>
         </div>
     </nav>
-    <main class="container gallery-manager">
-        <div class="section-heading">
-            <h1>Central Approval Dashboard</h1>
-            <button id="logout" class="btn btn-secondary" type="button" hidden>ออกจากระบบ</button>
-        </div>
-        <p>สำหรับผู้ดูแลระบบ · ใช้ร่วมกับ Discord Approval Bot</p>
-        <p id="notice" role="status" aria-live="polite">กำลังตรวจสอบการเข้าสู่ระบบ…</p>
-        <a id="login" class="btn btn-primary" href="/api/gallery/auth/login?next=admin" hidden>เข้าสู่ระบบด้วย Discord</a>
+
+    <main class="container gallery-manager mc-main">
+        <header class="mc-hero">
+            <div class="mc-hero-main">
+                <p class="mc-eyebrow">DUSITCHINTANA · ADMIN CONSOLE</p>
+                <h1>CENTRAL <span>CONTROL</span></h1>
+                <p class="mc-hero-sub">ศูนย์อนุมัติคำขอ Whitelist และ Builder · ใช้ร่วมกับ Discord Approval Bot</p>
+                <div class="mc-hero-meta">
+                    <span class="mc-status" id="conn-status"><i aria-hidden="true"></i><span id="conn-label">กำลังเชื่อมต่อ…</span></span>
+                    <span class="mc-status mc-status-muted" id="last-sync">ยังไม่ซิงก์</span>
+                </div>
+            </div>
+            <div class="mc-hero-actions">
+                <button id="logout" class="btn mc-btn" type="button" hidden>ออกจากระบบ</button>
+            </div>
+        </header>
+
+        <p id="notice" class="mc-notice" role="status" aria-live="polite">กำลังตรวจสอบการเข้าสู่ระบบ…</p>
+        <a id="login" class="btn btn-primary mc-login" href="/api/gallery/auth/login?next=admin" hidden>เข้าสู่ระบบด้วย Discord</a>
         <noscript>กรุณาเปิด JavaScript เพื่อใช้ Dashboard</noscript>
+
         <div id="workspace" hidden>
-            <div class="gallery-upload">
-                <h2>Pending Approvals</h2>
-                <p>Whitelist และ Builder คำขอที่รออนุมัติ</p>
-                <div class="feed-filters">
-                    <label>ประเภท
-                        <select id="type-filter">
-                            <option value="">ทั้งหมด</option>
-                            <option value="whitelist">Whitelist</option>
-                            <option value="builder">Builder</option>
+            <section class="mc-stats" id="stats" aria-label="สรุปคำขอที่รออนุมัติ">
+                <article class="mc-stat">
+                    <span class="mc-stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M7 3v18M17 3v18" opacity=".35"/></svg>
+                    </span>
+                    <div class="mc-stat-body"><span class="mc-stat-label">รออนุมัติทั้งหมด</span><strong id="stat-total">0</strong></div>
+                </article>
+                <article class="mc-stat" data-accent="diamond">
+                    <span class="mc-stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                    </span>
+                    <div class="mc-stat-body"><span class="mc-stat-label">Whitelist</span><strong id="stat-whitelist">0</strong></div>
+                </article>
+                <article class="mc-stat" data-accent="gold">
+                    <span class="mc-stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M4 20l6-6"/><path d="M13 4l7 7-3 3-7-7 3-3z"/><path d="M9 8l7 7"/></svg>
+                    </span>
+                    <div class="mc-stat-body"><span class="mc-stat-label">Builder</span><strong id="stat-builder">0</strong></div>
+                </article>
+                <article class="mc-stat" data-accent="redstone">
+                    <span class="mc-stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>
+                    </span>
+                    <div class="mc-stat-body"><span class="mc-stat-label">รอเก่าสุด</span><strong id="stat-oldest">—</strong></div>
+                </article>
+            </section>
+
+            <div class="mc-toolbar">
+                <div class="mc-tabs" role="tablist" aria-label="กรองประเภทคำขอ">
+                    <button class="mc-tab is-active" type="button" role="tab" aria-selected="true" data-type="">ทั้งหมด <span class="mc-tab-count" id="count-all">0</span></button>
+                    <button class="mc-tab" type="button" role="tab" aria-selected="false" data-type="whitelist">Whitelist <span class="mc-tab-count" id="count-whitelist">0</span></button>
+                    <button class="mc-tab" type="button" role="tab" aria-selected="false" data-type="builder">Builder <span class="mc-tab-count" id="count-builder">0</span></button>
+                </div>
+                <div class="mc-tools">
+                    <label class="mc-search">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                        <input id="search" type="search" placeholder="ชื่อ Minecraft / Discord / เลขคำขอ" aria-label="ค้นหาคำขอ">
+                    </label>
+                    <label class="mc-select">เรียง
+                        <select id="sort">
+                            <option value="newest">ใหม่สุด</option>
+                            <option value="oldest">เก่าสุด</option>
+                            <option value="name">ชื่อ A–Z</option>
                         </select>
                     </label>
-                    <label>ค้นหา
-                        <input id="search" type="search" placeholder="ชื่อ Minecraft / Discord / เลขคำขอ">
+                    <label class="mc-switch">
+                        <input id="auto-refresh" type="checkbox">
+                        <span class="mc-switch-track" aria-hidden="true"></span>
+                        <span>อัตโนมัติ</span>
                     </label>
+                    <button id="refresh" class="btn mc-btn" type="button">รีเฟรช</button>
+                    <label for="type-filter" class="mc-sr-only">ประเภท</label>
+                    <select id="type-filter" hidden>
+                        <option value="">ทั้งหมด</option>
+                        <option value="whitelist">Whitelist</option>
+                        <option value="builder">Builder</option>
+                    </select>
                 </div>
-                <div id="pending-list" class="gallery-admin-grid"></div>
-                <button id="refresh" class="btn btn-secondary" type="button">รีเฟรช</button>
+            </div>
+
+            <div id="pending-list" class="gallery-admin-grid mc-grid" aria-live="polite"></div>
+
+            <div class="mc-hint">
+                <span><kbd>/</kbd> ค้นหา</span>
+                <span><kbd>R</kbd> รีเฟรช</span>
+                <span><kbd>Esc</kbd> ล้างการค้นหา</span>
             </div>
         </div>
     </main>
-    <script src="js/dashboard.js?v=20261005-1"></script>
+
+    <script src="js/dashboard.js?v=20261203-1"></script>
+    <script src="js/animations.js?v=20261203-1"></script>
+    <script src="js/mc-scroll.js?v=20261203-1"></script>
 </body>
 </html>

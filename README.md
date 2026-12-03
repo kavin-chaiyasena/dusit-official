@@ -24,12 +24,13 @@ backend/
 
 ## Design direction
 
-Keep the current IBM Carbon-inspired visual language:
+Keep the current Minecraft-inspired visual language:
 
-- Use IBM Plex Sans.
-- Use the existing `--cds-*` design tokens in `css/style.css`.
-- Prefer black, white, gray, and Carbon blue accents.
-- Prefer rectangular tiles/buttons over rounded game-style UI.
+- Use Kanit for body text and Press Start 2P for short display labels.
+- Use the existing `--mc-*` design tokens in `css/style.css` and `css/mc-theme.css`.
+- Prefer deep slate backgrounds with grass, diamond, gold, and redstone accents.
+- Prefer blocky rectangular tiles/buttons and pixel-style shadows over rounded UI.
+- Keep the fixed parallax scene (`js/mc-scroll.js` + `assets/mc-bg.jpg`) subtle.
 - Add new sections using the existing `container`, `grid`, `card`, `step-tile`, `btn`, and `fade-in-section` patterns.
 - Do not introduce a frontend framework unless there is a clear reason.
 

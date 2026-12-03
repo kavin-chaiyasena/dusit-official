@@ -5,7 +5,7 @@
 
 ## 1. Design Principles
 - **Minimal & Purposeful** – ทุกอย่างต้องมีเหตุผล, ไม่ใส่แค่เพราะสวย
-- **Carbon-inspired, Dusit-branded** – เน้นความสะอาด อ่านง่าย โปร่งใส
+- **Minecraft-inspired, Dusit-branded** – บล็อกเหลี่ยม โทน dark, อ่านง่าย ไม่รก
 - **Performance-first** – Animation เบา, ใช้ GPU-friendly (transform/opacity เท่านั้น)
 - **Accessible by default** – รองรับ `prefers-reduced-motion`, Contrast เหมาะสม, Focus เห็นชัด
 - **Thai-first UX** – ข้อความไทย กระชับ ชัดเจน
