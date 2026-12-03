@@ -1,13 +1,13 @@
 /* Minecraft-style parallax background with a looping image reel. */
 (() => {
     const IMAGES = [
-        'assets/scene/scene-04.webp',
-        'assets/scene/scene-05.webp',
-        'assets/scene/scene-06.webp',
-        'assets/scene/scene-07.webp',
-        'assets/scene/scene-01.webp',
-        'assets/scene/scene-02.webp',
-        'assets/scene/scene-03.webp'
+        'assets/scene/scene-04.webp?v=2',
+        'assets/scene/scene-05.webp?v=2',
+        'assets/scene/scene-06.webp?v=2',
+        'assets/scene/scene-07.webp?v=2',
+        'assets/scene/scene-01.webp?v=2',
+        'assets/scene/scene-02.webp?v=2',
+        'assets/scene/scene-03.webp?v=2'
     ];
     const HOLD_MS = 7000;
 
@@ -72,7 +72,7 @@
 
     const update = () => {
         queued = false;
-        const max = window.innerHeight * 0.18;
+        const max = window.innerHeight * 0.06;
         const offset = Math.min(window.scrollY * 0.12, max);
         root.style.setProperty('--mc-scroll', offset.toFixed(1) + 'px');
     };

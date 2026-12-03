@@ -84,7 +84,7 @@ body::before {
         radial-gradient(1100px 620px at 50% -10%, rgba(8, 12, 16, .04), rgba(8, 12, 16, .45) 82%),
         linear-gradient(180deg, rgba(8, 12, 16, .55), rgba(8, 12, 16, .16) 26%, rgba(8, 12, 16, .28) 72%, rgba(8, 12, 16, .86)),
         linear-gradient(180deg, rgba(8, 12, 16, .46), rgba(8, 12, 16, .46)),
-        url("../assets/scene/scene-04.webp"),
+        url("../assets/scene/scene-04.webp?v=2"),
         linear-gradient(160deg, #0d1a12, #080c10 55%, #0b1521);
     background-position: center, center, center, center 58%, center;
     background-size: auto, auto, auto, cover, auto;
@@ -117,14 +117,14 @@ body::before {
 .mc-scene img {
     position: absolute;
     left: 0;
-    top: -24%;
+    top: -7%;
     width: 100%;
-    height: 148%;
+    height: 114%;
     object-fit: cover;
     object-position: center 58%;
-    opacity: .62;
-    filter: saturate(1.05) brightness(1.35) contrast(1.02);
-    transform: translate3d(0, var(--mc-scroll, 0px), 0) scale(1.04);
+    opacity: .7;
+    filter: saturate(1.06) contrast(1.02);
+    transform: translate3d(0, var(--mc-scroll, 0px), 0) scale(1.01);
     will-change: transform;
 }
 
@@ -136,19 +136,6 @@ body::before {
     background:
         radial-gradient(1100px 620px at 50% -10%, rgba(8, 12, 16, .04), rgba(8, 12, 16, .45) 82%),
         linear-gradient(180deg, rgba(8, 12, 16, .55), rgba(8, 12, 16, .16) 26%, rgba(8, 12, 16, .28) 72%, rgba(8, 12, 16, .86));
-}
-
-.mc-scene::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    background-image:
-        linear-gradient(rgba(8, 12, 16, .22) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(8, 12, 16, .22) 1px, transparent 1px);
-    background-size: 4px 4px;
-    opacity: .18;
-    mix-blend-mode: multiply;
 }
 
 /* Keep page content above the fixed scene without breaking sticky nav. */
