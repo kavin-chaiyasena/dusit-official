@@ -1,15 +1,15 @@
 /* Minecraft-style parallax background with a looping image reel. */
 (() => {
     const IMAGES = [
-        'assets/scene/scene-01.webp',
-        'assets/scene/scene-02.webp',
-        'assets/scene/scene-03.webp',
         'assets/scene/scene-04.webp',
         'assets/scene/scene-05.webp',
         'assets/scene/scene-06.webp',
-        'assets/scene/scene-07.webp'
+        'assets/scene/scene-07.webp',
+        'assets/scene/scene-01.webp',
+        'assets/scene/scene-02.webp',
+        'assets/scene/scene-03.webp'
     ];
-    const HOLD_MS = 9000;
+    const HOLD_MS = 7000;
 
     if (document.querySelector('.mc-scene')) return;
 

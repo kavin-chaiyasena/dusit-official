@@ -78,7 +78,9 @@ body {
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
-    background: var(--mc-bg);
+    background:
+        radial-gradient(900px 500px at 20% 0%, rgba(126, 231, 135, .12), transparent 65%),
+        linear-gradient(160deg, #0d1a12, #080c10 55%, #0b1521);
 }
 
 .mc-scene .mc-slide {
@@ -86,7 +88,7 @@ body {
     inset: 0;
     z-index: 0;
     opacity: 0;
-    transition: opacity 1.4s ease;
+    transition: opacity 1.2s ease;
 }
 
 .mc-scene .mc-slide.is-active {
@@ -101,8 +103,8 @@ body {
     height: 148%;
     object-fit: cover;
     object-position: center 58%;
-    opacity: .3;
-    filter: saturate(.85) brightness(.55) contrast(1.05);
+    opacity: .62;
+    filter: saturate(1.05) brightness(1.35) contrast(1.02);
     transform: translate3d(0, var(--mc-scroll, 0px), 0) scale(1.04);
     will-change: transform;
 }
@@ -113,8 +115,8 @@ body {
     inset: 0;
     z-index: 1;
     background:
-        radial-gradient(1100px 620px at 50% -10%, rgba(8, 12, 16, .12), rgba(8, 12, 16, .84) 72%),
-        linear-gradient(180deg, rgba(8, 12, 16, .28), rgba(8, 12, 16, .08) 38%, rgba(8, 12, 16, .8));
+        radial-gradient(1100px 620px at 50% -10%, rgba(8, 12, 16, .04), rgba(8, 12, 16, .45) 82%),
+        linear-gradient(180deg, rgba(8, 12, 16, .55), rgba(8, 12, 16, .16) 26%, rgba(8, 12, 16, .28) 72%, rgba(8, 12, 16, .86));
 }
 
 .mc-scene::after {
