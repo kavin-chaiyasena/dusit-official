@@ -5,6 +5,7 @@ const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '..');
 const tick = () => new Promise(resolve => setImmediate(resolve));
+const staticFigures = 10; // 7 scenes + 3 original screenshots
 
 async function page(html, script, fetch) {
     const dom = new JSDOM(fs.readFileSync(path.join(root, html), 'utf8'), {
@@ -26,9 +27,9 @@ const reply = data => ({ ok: true, json: async () => data });
 test('public gallery preserves original images, renders text safely and uses only local media URLs', async () => {
     const dom = await page('gallery.html', 'js/gallery.js', async () => reply({ items: [{ ...item, url: 'javascript:bad()' }], next_offset: null }));
     const doc = dom.window.document;
-    assert.equal(doc.querySelectorAll('#gallery figure').length, 4);
+    assert.equal(doc.querySelectorAll('#gallery figure').length, staticFigures + 1);
     assert.equal(doc.querySelectorAll('#gallery script').length, 0);
-    const link = doc.querySelectorAll('.gallery-link')[3];
+    const link = [...doc.querySelectorAll('.gallery-link')].at(-1);
     assert.match(link.href, /\/api\/gallery\/media\/a+\/image$/);
     assert.equal(doc.querySelector('#gallery-more').hidden, true);
     link.click();
@@ -39,7 +40,7 @@ test('public gallery preserves original images, renders text safely and uses onl
 
 test('API failure retains legacy gallery and offers retry', async () => {
     const dom = await page('gallery.html', 'js/gallery.js', async () => { throw new Error('offline'); });
-    assert.equal(dom.window.document.querySelectorAll('#gallery figure').length, 3);
+    assert.equal(dom.window.document.querySelectorAll('#gallery figure').length, staticFigures);
     assert.equal(dom.window.document.querySelector('#gallery-more').hidden, false);
     assert.match(dom.window.document.querySelector('#gallery-message').textContent, /ชั่วคราว/);
     dom.window.close();
@@ -47,7 +48,7 @@ test('API failure retains legacy gallery and offers retry', async () => {
 
 test('existing standalone gallery remains compatible with shared script', async () => {
     const dom = await page('gallery.html', 'js/gallery.js', async () => reply({ items: [item], next_offset: null }));
-    assert.equal(dom.window.document.querySelectorAll('#gallery figure').length, 4);
+    assert.equal(dom.window.document.querySelectorAll('#gallery figure').length, staticFigures + 1);
     assert.equal(dom.window.document.querySelector('#gallery-more').hidden, true);
     dom.window.close();
 });
