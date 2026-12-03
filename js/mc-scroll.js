@@ -9,7 +9,7 @@
         'assets/scene/scene-02.webp?v=2',
         'assets/scene/scene-03.webp?v=2'
     ];
-    const HOLD_MS = 7000;
+    const HOLD_MS = 20000;
 
     if (document.querySelector('.mc-scene')) return;
 
@@ -19,6 +19,9 @@
     const scene = document.createElement('div');
     scene.className = 'mc-scene';
     scene.setAttribute('aria-hidden', 'true');
+
+    const reel = document.createElement('div');
+    reel.className = 'mc-reel';
 
     const slides = IMAGES.map((src, index) => {
         const slide = document.createElement('div');
@@ -31,10 +34,11 @@
         img.loading = 'eager';
         img.fetchPriority = index === 0 ? 'high' : 'low';
         slide.appendChild(img);
-        scene.appendChild(slide);
+        reel.appendChild(slide);
         return slide;
     });
 
+    scene.appendChild(reel);
     document.body.prepend(scene);
 
     let current = 0;

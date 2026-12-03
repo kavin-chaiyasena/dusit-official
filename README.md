@@ -30,7 +30,7 @@ Keep the current Minecraft-inspired visual language:
 - Use the existing `--mc-*` design tokens in `css/style.css` and `css/mc-theme.css`.
 - Prefer deep slate backgrounds with grass, diamond, gold, and redstone accents.
 - Prefer blocky rectangular tiles/buttons and pixel-style shadows over rounded UI.
-- Keep the fixed parallax scene (`js/mc-scroll.js` + `assets/scene/*.webp`) visible but readable; it loops through the build screenshots every 7 seconds.
+- Keep the fixed parallax scene (`js/mc-scroll.js` + `assets/scene/*.webp`) visible but readable; it crossfades through the build screenshots every 20 seconds with a slow cinematic drift.
 - Add new sections using the existing `container`, `grid`, `card`, `step-tile`, `btn`, and `fade-in-section` patterns.
 - Do not introduce a frontend framework unless there is a clear reason.
 

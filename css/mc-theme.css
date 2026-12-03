@@ -102,12 +102,24 @@ body::before {
         linear-gradient(160deg, #0d1a12, #080c10 55%, #0b1521);
 }
 
+.mc-scene .mc-reel {
+    position: absolute;
+    inset: 0;
+    animation: mc-drift 26s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+@keyframes mc-drift {
+    from { transform: scale(1.03) translate3d(-.7%, .5%, 0); }
+    to   { transform: scale(1.10) translate3d(.7%, -.5%, 0); }
+}
+
 .mc-scene .mc-slide {
     position: absolute;
     inset: 0;
     z-index: 0;
     opacity: 0;
-    transition: opacity 1.2s ease;
+    transition: opacity 2.4s ease;
 }
 
 .mc-scene .mc-slide.is-active {
@@ -122,8 +134,8 @@ body::before {
     height: 114%;
     object-fit: cover;
     object-position: center 58%;
-    opacity: .7;
-    filter: saturate(1.06) contrast(1.02);
+    opacity: .62;
+    filter: blur(1.6px) saturate(1.08) contrast(1.03);
     transform: translate3d(0, var(--mc-scroll, 0px), 0) scale(1.01);
     will-change: transform;
 }
@@ -134,8 +146,16 @@ body::before {
     inset: 0;
     z-index: 1;
     background:
-        radial-gradient(1100px 620px at 50% -10%, rgba(8, 12, 16, .04), rgba(8, 12, 16, .45) 82%),
-        linear-gradient(180deg, rgba(8, 12, 16, .55), rgba(8, 12, 16, .16) 26%, rgba(8, 12, 16, .28) 72%, rgba(8, 12, 16, .86));
+        radial-gradient(1100px 620px at 50% -10%, rgba(8, 12, 16, .02), rgba(8, 12, 16, .38) 82%),
+        linear-gradient(180deg, rgba(8, 12, 16, .48), rgba(8, 12, 16, .12) 26%, rgba(8, 12, 16, .22) 72%, rgba(8, 12, 16, .82));
+}
+
+.mc-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: radial-gradient(120% 95% at 50% 45%, transparent 42%, rgba(8, 12, 16, .5) 100%);
 }
 
 /* Keep page content above the fixed scene without breaking sticky nav. */
@@ -866,6 +886,7 @@ main { animation-delay: .06s; }
         animation: none !important;
     }
 
+    .mc-scene .mc-reel { animation: none !important; }
     .mc-scene .mc-slide { transition: none !important; }
     .mc-scene img { transform: none !important; }
 
