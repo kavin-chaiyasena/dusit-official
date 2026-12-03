@@ -72,6 +72,25 @@ body {
 }
 
 /* ---------- Parallax scroll scene ---------- */
+/* Static fallback so the first scene paints before (or without) the reel script. */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-color: var(--mc-bg);
+    background-image:
+        radial-gradient(1100px 620px at 50% -10%, rgba(8, 12, 16, .04), rgba(8, 12, 16, .45) 82%),
+        linear-gradient(180deg, rgba(8, 12, 16, .55), rgba(8, 12, 16, .16) 26%, rgba(8, 12, 16, .28) 72%, rgba(8, 12, 16, .86)),
+        linear-gradient(180deg, rgba(8, 12, 16, .46), rgba(8, 12, 16, .46)),
+        url("../assets/scene/scene-04.webp"),
+        linear-gradient(160deg, #0d1a12, #080c10 55%, #0b1521);
+    background-position: center, center, center, center 58%, center;
+    background-size: auto, auto, auto, cover, auto;
+    background-repeat: no-repeat;
+}
+
 .mc-scene {
     position: fixed;
     inset: 0;
