@@ -1,84 +1,150 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gallery | Dusitchintana</title>
-    <link rel="icon" href="favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="css/style.css?v=20261203-1">
-    <link rel="stylesheet" href="css/gallery-panel.css?v=20261203-1">
-    <link rel="stylesheet" href="css/mc-theme.css?v=20261203-12">
-    <link rel="preload" as="image" href="assets/scene/scene-04.webp?v=2" fetchpriority="high">
+    <meta name="theme-color" content="#002664">
+    <meta name="description" content="คลังภาพผลงานและเรื่องราวจากชุมชน Minecraft ดุสิตจินตนา">
+    <title>คลังภาพ | Dusitchintana</title>
+    <link rel="icon" href="assets/brand/dusit-emblem.png">
+    <link rel="stylesheet" href="css/portal.css?v=20261204-1">
 </head>
 <body>
-    <nav aria-label="Main navigation"><div class="container"><a class="logo" href="index.html"><img class="logo-icon" src="favicon.ico" alt="">DUSITCHINTANA</a><div class="nav-links"><a href="gallery.html" aria-current="page">Gallery</a><a href="news.html">News</a><a href="changelog.html">Changelog</a><a href="admin.html">Admin</a><a href="declaration.html">Declaration</a></div></div></nav>
-    <main id="main" class="container gallery-page reveal" data-animate="fade-up">
-        <header class="gallery-header">
-            <p class="eyebrow">DUSITCHINTANA / GALLERY</p>
-            <h1>Gallery</h1>
-            <p class="section-lede">ภาพผลงานและเรื่องราวจากชุมชนดุสิตจินตนา</p>
-            <a href="gallery-admin.html" class="btn btn-secondary">จัดการภาพ</a>
-        </header>
-        <div id="gallery" class="gallery-grid">
-            <figure class="gallery-item">
-                <a href="assets/scene/scene-01.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 14 Nov 2026">
-                    <img src="assets/scene/scene-01.webp?v=2" alt="Dusitchintana build — 14 Nov 2026" loading="lazy" decoding="async">
-                </a>
-            </figure>
-            <figure class="gallery-item">
-                <a href="assets/scene/scene-02.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 14 Nov 2026">
-                    <img src="assets/scene/scene-02.webp?v=2" alt="Dusitchintana build — 14 Nov 2026" loading="lazy" decoding="async">
-                </a>
-            </figure>
-            <figure class="gallery-item">
-                <a href="assets/scene/scene-03.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 22 Oct 2026">
-                    <img src="assets/scene/scene-03.webp?v=2" alt="Dusitchintana build — 22 Oct 2026" loading="lazy" decoding="async">
-                </a>
-            </figure>
-            <figure class="gallery-item">
-                <a href="assets/scene/scene-04.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 22 Oct 2026">
-                    <img src="assets/scene/scene-04.webp?v=2" alt="Dusitchintana build — 22 Oct 2026" loading="lazy" decoding="async">
-                </a>
-            </figure>
-            <figure class="gallery-item">
-                <a href="assets/scene/scene-05.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 19 Apr 2026">
-                    <img src="assets/scene/scene-05.webp?v=2" alt="Dusitchintana build — 19 Apr 2026" loading="lazy" decoding="async">
-                </a>
-            </figure>
-            <figure class="gallery-item">
-                <a href="assets/scene/scene-06.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 19 Apr 2026">
-                    <img src="assets/scene/scene-06.webp?v=2" alt="Dusitchintana build — 19 Apr 2026" loading="lazy" decoding="async">
-                </a>
-            </figure>
-            <figure class="gallery-item">
-                <a href="assets/scene/scene-07.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 8 May 2026">
-                    <img src="assets/scene/scene-07.webp?v=2" alt="Dusitchintana build — 8 May 2026" loading="lazy" decoding="async">
-                </a>
-            </figure>
-            <figure class="gallery-item">
-                <a href="image/2026-02-07_23.30.13.png" class="gallery-link">
-                    <img src="image/2026-02-07_23.30.13.png" alt="Dusitchintana build screenshot" loading="lazy">
-                </a>
-            </figure>
-            <figure class="gallery-item">
-                <a href="image/2026-02-07_23.30.46.png" class="gallery-link">
-                    <img src="image/2026-02-07_23.30.46.png" alt="Dusitchintana build screenshot" loading="lazy">
-                </a>
-            </figure>
-            <figure class="gallery-item">
-                <a href="image/2026-02-24_21.53.48.png" class="gallery-link">
-                    <img src="image/2026-02-24_21.53.48.png" alt="Dusitchintana build screenshot" loading="lazy">
-                </a>
-            </figure>
+    <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
+
+    <div class="utility">
+        <div class="wrap utility-inner">
+            <span>ชุมชน Minecraft · โลกสมมติแห่งดุสิตจินตนา</span>
+            <span class="concept-label">COMMUNITY PORTAL <span aria-hidden="true">/</span> GALLERY</span>
         </div>
-        <div class="info-callout">
-            <p id="gallery-message" role="status" aria-live="polite"></p>
-            <button id="gallery-more" class="btn btn-secondary" type="button" hidden>ดูภาพเพิ่มเติม</button>
+    </div>
+
+    <header class="masthead">
+        <div class="wrap masthead-inner">
+            <a class="brand" href="index.html" aria-label="ดุสิตจินตนา หน้าแรก">
+                <img src="assets/brand/dusit-emblem.png" alt="" width="76" height="76">
+                <div>
+                    <span class="brand-name">ดุสิตจินตนา</span>
+                    <span class="brand-en">DUSITCHINTANA</span>
+                    <span class="brand-description">ศูนย์กลางข่าวสารและชุมชน</span>
+                </div>
+            </a>
+            <div class="header-actions">
+                <a class="community-link" href="https://discord.gg/94epvq7u9U" target="_blank" rel="noopener noreferrer">พบกันใน Discord <span aria-hidden="true">↗</span></a>
+                <a class="nsw-button nsw-button--dark" href="gallery-admin.html">จัดการภาพ <span aria-hidden="true">→</span></a>
+            </div>
+            <button id="menu-toggle" class="menu-toggle" aria-controls="navigation" aria-expanded="false">เมนู <span aria-hidden="true">☰</span></button>
+        </div>
+    </header>
+
+    <nav class="navigation" id="navigation" aria-label="เมนูหลัก">
+        <div class="wrap nav-inner nav-links">
+            <a href="index.html">หน้าชุมชน</a>
+            <a href="news.html">ข่าวและประกาศ</a>
+            <a href="gallery.html" aria-current="page">คลังภาพ</a>
+            <a href="https://dusit.dyn.mk/map/" target="_blank" rel="noopener noreferrer">แผนที่โลก <span aria-hidden="true">↗</span></a>
+            <a href="declaration.html">คำประกาศโลกสมมติ</a>
+            <a href="changelog.html">Changelog</a>
+            <a href="admin.html">ผู้ดูแล</a>
+            <a class="nav-discord" href="https://discord.gg/94epvq7u9U" target="_blank" rel="noopener noreferrer">สนทนาใน Discord <span aria-hidden="true">↗</span></a>
+        </div>
+    </nav>
+
+    <main id="main" class="gallery-page">
+        <div class="wrap">
+            <div class="breadcrumbs"><a href="index.html">หน้าชุมชน</a><span aria-hidden="true">/</span><span>คลังภาพ</span></div>
+
+            <header class="gallery-header">
+                <div>
+                    <p class="eyebrow">DUSITCHINTANA / GALLERY</p>
+                    <h1>จากโลกของเรา</h1>
+                    <p class="section-lede">ภาพผลงานจริงจากเซิร์ฟเวอร์ดุสิตจินตนา ทั้งสถาปัตยกรรม เมือง และรายละเอียดที่ผู้เล่นร่วมกันสร้าง</p>
+                </div>
+                <a href="gallery-admin.html" class="btn btn-secondary">จัดการภาพ</a>
+            </header>
+
+            <div id="gallery" class="gallery-grid">
+                <figure class="gallery-item">
+                    <a href="assets/scene/scene-01.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 14 Nov 2026">
+                        <img src="assets/scene/scene-01.webp?v=2" alt="Dusitchintana build — 14 Nov 2026" loading="lazy" decoding="async">
+                    </a>
+                </figure>
+                <figure class="gallery-item">
+                    <a href="assets/scene/scene-02.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 14 Nov 2026">
+                        <img src="assets/scene/scene-02.webp?v=2" alt="Dusitchintana build — 14 Nov 2026" loading="lazy" decoding="async">
+                    </a>
+                </figure>
+                <figure class="gallery-item">
+                    <a href="assets/scene/scene-03.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 22 Oct 2026">
+                        <img src="assets/scene/scene-03.webp?v=2" alt="Dusitchintana build — 22 Oct 2026" loading="lazy" decoding="async">
+                    </a>
+                </figure>
+                <figure class="gallery-item">
+                    <a href="assets/scene/scene-04.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 22 Oct 2026">
+                        <img src="assets/scene/scene-04.webp?v=2" alt="Dusitchintana build — 22 Oct 2026" loading="lazy" decoding="async">
+                    </a>
+                </figure>
+                <figure class="gallery-item">
+                    <a href="assets/scene/scene-05.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 19 Apr 2026">
+                        <img src="assets/scene/scene-05.webp?v=2" alt="Dusitchintana build — 19 Apr 2026" loading="lazy" decoding="async">
+                    </a>
+                </figure>
+                <figure class="gallery-item">
+                    <a href="assets/scene/scene-06.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 19 Apr 2026">
+                        <img src="assets/scene/scene-06.webp?v=2" alt="Dusitchintana build — 19 Apr 2026" loading="lazy" decoding="async">
+                    </a>
+                </figure>
+                <figure class="gallery-item">
+                    <a href="assets/scene/scene-07.webp?v=2" class="gallery-link" data-caption="Dusitchintana build — 8 May 2026">
+                        <img src="assets/scene/scene-07.webp?v=2" alt="Dusitchintana build — 8 May 2026" loading="lazy" decoding="async">
+                    </a>
+                </figure>
+                <figure class="gallery-item">
+                    <a href="image/2026-02-07_23.30.13.png" class="gallery-link">
+                        <img src="image/2026-02-07_23.30.13.png" alt="Dusitchintana build screenshot" loading="lazy">
+                    </a>
+                </figure>
+                <figure class="gallery-item">
+                    <a href="image/2026-02-07_23.30.46.png" class="gallery-link">
+                        <img src="image/2026-02-07_23.30.46.png" alt="Dusitchintana build screenshot" loading="lazy">
+                    </a>
+                </figure>
+                <figure class="gallery-item">
+                    <a href="image/2026-02-24_21.53.48.png" class="gallery-link">
+                        <img src="image/2026-02-24_21.53.48.png" alt="Dusitchintana build screenshot" loading="lazy">
+                    </a>
+                </figure>
+            </div>
+
+            <div class="info-callout">
+                <p id="gallery-message" role="status" aria-live="polite"></p>
+                <button id="gallery-more" class="btn btn-secondary" type="button" hidden>ดูภาพเพิ่มเติม</button>
+            </div>
         </div>
     </main>
-    <footer><div class="container"><p>Dusitchintana — a student-run Minecraft build server</p><p><a href="index.html" class="footer-link">Home</a> · <a href="privacy.html" class="footer-link">Privacy</a> · <a href="terms.html" class="footer-link">Terms</a></p></div></footer>
-    <script src="js/gallery.js?v=20260908-2"></script>
-    <script src="js/animations.js?v=20261203-1"></script>
-    <script src="js/mc-scroll.js?v=20261203-8"></script>
+
+    <footer>
+        <div class="wrap">
+            <div class="footer-top">
+                <div>
+                    <strong>ดุสิตจินตนา</strong>
+                    <p>โลกที่เราร่วมกันสร้างใน Minecraft</p>
+                </div>
+                <a href="declaration.html">อ่านคำประกาศว่าด้วยโลกสมมติ <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="footer-bottom">
+                <p>ภาพผลงานจากโลกสมมติใน Minecraft · ผู้อัปโหลดสามารถเลือกเผยแพร่ภาพของตนเองผ่านระบบจัดการภาพ</p>
+                <div class="footer-links">
+                    <a href="index.html">Home</a>
+                    <a href="privacy.html">Privacy</a>
+                    <a href="terms.html">Terms</a>
+                    <span>© 2026 Dusitchintana</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/gallery.js?v=20261204-1"></script>
+    <script src="js/portal.js?v=20261204-1"></script>
 </body>
 </html>

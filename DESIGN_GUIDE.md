@@ -5,7 +5,8 @@
 
 ## 1. Design Principles
 - **Minimal & Purposeful** – ทุกอย่างต้องมีเหตุผล, ไม่ใส่แค่เพราะสวย
-- **Minecraft-inspired, Dusit-branded** – บล็อกเหลี่ยม โทน dark, อ่านง่าย ไม่รก
+- **Minecraft-inspired, Dusit-branded** – ใช้ภาษากลางของ community portal (masthead, กระดานข่าว, เอกสาร) แล้วเติม Minecraft ด้วยแถบ grass/dirt, item-slot frame และ pixel label เฉพาะจุด
+- **Formal enough to feel civic, playful enough to feel Minecraft** – หน้าเว็บเป็นเว็บชุมชนของโลกสมมติ ไม่ใช่เว็บราชการจริง
 - **Performance-first** – Animation เบา, ใช้ GPU-friendly (transform/opacity เท่านั้น)
 - **Accessible by default** – รองรับ `prefers-reduced-motion`, Contrast เหมาะสม, Focus เห็นชัด
 - **Thai-first UX** – ข้อความไทย กระชับ ชัดเจน

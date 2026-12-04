@@ -1,201 +1,266 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dusitchintana | Student-run Minecraft Build Server</title>
-    <link rel="icon" href="favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="css/style.css?v=20261203-1">
-    <link rel="stylesheet" href="css/gallery-panel.css?v=20261203-1">
-    <link rel="stylesheet" href="css/mc-theme.css?v=20261203-12">
+    <meta name="theme-color" content="#002664">
+    <meta name="description" content="ดุสิตจินตนา — ศูนย์กลางข่าวสารและชุมชน Minecraft โลกสมมติของนักเรียนไทย">
+    <title>ดุสิตจินตนา — ศูนย์กลางชุมชน | Dusitchintana</title>
+    <link rel="icon" href="assets/brand/dusit-emblem.png">
+    <link rel="stylesheet" href="css/portal.css?v=20261204-1">
     <link rel="preload" as="image" href="assets/scene/scene-04.webp?v=2" fetchpriority="high">
 </head>
 <body>
-    <nav>
-        <div class="container">
-            <a class="logo" href="index.html"><img class="logo-icon" src="favicon.ico" alt="">DUSITCHINTANA</a>
-            <div class="nav-links"><a href="gallery.html">Gallery</a><a href="news.html">News</a><a href="changelog.html">Changelog</a><a href="admin.html">Admin</a><a href="declaration.html">Declaration</a></div>
-        </div>
-    </nav>
+    <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
 
-    <header class="hero">
-        <div class="container">
-            <div class="tag">Official Website</div>
-            <h1>Dusitchintana</h1>
-            <p>A student-run Minecraft build server in Thailand focusing on collaboration, creativity, and architecture builds.</p>
-            <div class="hero-actions">
-                <a href="https://discord.gg/94epvq7u9U" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Join Discord</a>
-                <a href="#status" class="btn btn-secondary">Status Snapshot</a>
-                <a href="#news" class="btn btn-secondary">Latest News</a>
+    <div class="utility">
+        <div class="wrap utility-inner">
+            <span>ชุมชน Minecraft · โลกสมมติแห่งดุสิตจินตนา</span>
+            <span class="concept-label">COMMUNITY PORTAL <span aria-hidden="true">/</span> MINECRAFT ROLEPLAY</span>
+        </div>
+    </div>
+
+    <header class="masthead">
+        <div class="wrap masthead-inner">
+            <a class="brand" href="index.html" aria-label="ดุสิตจินตนา หน้าแรก">
+                <img src="assets/brand/dusit-emblem.png" alt="" width="76" height="76">
+                <div>
+                    <span class="brand-name">ดุสิตจินตนา</span>
+                    <span class="brand-en">DUSITCHINTANA</span>
+                    <span class="brand-description">ศูนย์กลางข่าวสารและชุมชน</span>
+                </div>
+            </a>
+            <div class="header-actions">
+                <a class="community-link" href="https://discord.gg/94epvq7u9U" target="_blank" rel="noopener noreferrer">พบกันใน Discord <span aria-hidden="true">↗</span></a>
+                <a class="nsw-button nsw-button--dark" href="news.html">อ่านประกาศ <span aria-hidden="true">→</span></a>
             </div>
+            <button id="menu-toggle" class="menu-toggle" aria-controls="navigation" aria-expanded="false">เมนู <span aria-hidden="true">☰</span></button>
         </div>
     </header>
 
-    <section id="about" class="fade-in-section">
-        <div class="container">
-            <h2>About Dusitchintana</h2>
-            <div class="grid">
-                <div class="card">
-                    <h3>Community-Driven</h3>
-                    <p>Run by secondary school students in Thailand, fostering a non-pay-to-win environment for everyone.</p>
+    <nav class="navigation" id="navigation" aria-label="เมนูหลัก">
+        <div class="wrap nav-inner nav-links">
+            <a href="index.html" aria-current="page">หน้าชุมชน</a>
+            <a href="news.html">ข่าวและประกาศ</a>
+            <a href="gallery.html">คลังภาพ</a>
+            <a href="https://dusit.dyn.mk/map/" target="_blank" rel="noopener noreferrer">แผนที่โลก <span aria-hidden="true">↗</span></a>
+            <a href="declaration.html">คำประกาศโลกสมมติ</a>
+            <a href="changelog.html">Changelog</a>
+            <a href="admin.html">ผู้ดูแล</a>
+            <a class="nav-discord" href="https://discord.gg/94epvq7u9U" target="_blank" rel="noopener noreferrer">สนทนาใน Discord <span aria-hidden="true">↗</span></a>
+        </div>
+    </nav>
+
+    <main id="main" tabindex="-1">
+        <section class="hero">
+            <div class="wrap hero-grid">
+                <div class="hero-photo">
+                    <img src="assets/scene/scene-04.webp?v=2" alt="ลานและสถาปัตยกรรมที่ผู้เล่นร่วมกันสร้างใน Minecraft ดุสิตจินตนา" fetchpriority="high">
+                    <span class="photo-caption">ลานกลางเมือง · โลกดุสิตจินตนา</span>
                 </div>
-                <div class="card">
-                    <h3>Creative Focus</h3>
-                    <p>We focus on large-scale architectural builds and collaborative projects that push creative boundaries.</p>
+                <div class="hero-copy">
+                    <p class="eyebrow">ยินดีต้อนรับสู่ชุมชน</p>
+                    <h1>ดุสิตจินตนา<br>ศูนย์กลางชุมชน</h1>
+                    <p>โลกสวมบทบาทใน Minecraft ที่นักเรียนไทยร่วมกันสร้าง ตั้งแต่สถาปัตยกรรม เมือง ประวัติศาสตร์ ไปจนถึงเรื่องราวของผู้คน</p>
+                    <div class="hero-actions">
+                        <a class="nsw-button" href="#join">เริ่มต้นเข้าเล่น <span aria-hidden="true">→</span></a>
+                        <a class="hero-link" href="declaration.html">อ่านคำประกาศโลกสมมติ <span aria-hidden="true">→</span></a>
+                    </div>
+                    <p class="hero-stamp">FICTIONAL WORLD · REAL COMMUNITY</p>
                 </div>
-                <div class="card">
-                    <h3>Java + Bedrock</h3>
-                    <p>Access the server from both platforms and build together with our cross-play support.</p>
-                </div>
+            </div>
+        </section>
+
+        <div class="quick-bar">
+            <div class="wrap quick-inner">
+                <a href="#join"><span class="q-icon" aria-hidden="true">01</span><span>เริ่มต้นเข้าเล่น</span><span aria-hidden="true">→</span></a>
+                <a href="news.html"><span class="q-icon" aria-hidden="true">02</span><span>ข่าวและประกาศ</span><span aria-hidden="true">→</span></a>
+                <a href="gallery.html"><span class="q-icon" aria-hidden="true">03</span><span>คลังภาพผลงาน</span><span aria-hidden="true">→</span></a>
+                <a href="https://dusit.dyn.mk/map/" target="_blank" rel="noopener noreferrer"><span class="q-icon" aria-hidden="true">04</span><span>แผนที่โลก</span><span aria-hidden="true">↗</span></a>
             </div>
         </div>
-    </section>
 
-    <section id="status" class="fade-in-section">
-        <div class="container">
-
-            <div class="section-heading">
-
-                <div>
-                    <h2>Live Server Status</h2>
-                    <p class="section-lede">
-                        Real-time public server information. Automatically refreshed every 30 seconds.
-                    </p>
+        <div class="wrap body-layout">
+            <div class="main-column">
+                <div class="section-head">
+                    <div>
+                        <p class="mc-chip">LIVE FROM DISCORD</p>
+                        <h2>ความเคลื่อนไหวในชุมชน</h2>
+                        <p>ข่าว ประกาศ และเรื่องราวที่ผู้ดูแลเลือกเผยแพร่จาก Discord สู่เว็บไซต์</p>
+                    </div>
+                    <a href="news.html">ประกาศทั้งหมด →</a>
                 </div>
 
-                <button
-                    id="status-refresh"
-                    class="btn btn-secondary compact-link"
-                    type="button"
-                >
-                    ↻ Refresh
-                </button>
-            </div>
+                <section class="panel" aria-label="กระดานข่าวสาร">
+                    <div class="board-title">
+                        <h3>กระดานข่าวสาร</h3>
+                        <span class="quiet-count">APPROVED FEED</span>
+                    </div>
+                    <div class="list-labels"><span>หัวข้อ / ผู้เผยแพร่</span><span>ประกาศล่าสุด</span></div>
+                    <div id="news-container" class="publication-grid">
+                        <div class="status-message js-fallback">
+                            <p>ต้องเปิด JavaScript เพื่ออ่านประกาศจาก Discord</p>
+                            <a href="data/publications.json">เปิดข้อมูลประกาศ</a>
+                        </div>
+                        <div class="skeleton"></div>
+                        <div class="skeleton"></div>
+                    </div>
+                </section>
 
-            <div id="status-container" class="status-grid">
+                <section id="about" class="panel">
+                    <div class="panel-body">
+                        <p class="mc-chip">OUR COMMUNITY</p>
+                        <h2>ชุมชนที่สร้างโลกของตัวเอง</h2>
+                        <p>ดุสิตจินตนาเริ่มต้นจากกลุ่มนักเรียนไทยที่อยากสร้างเมืองและเล่าเรื่องราวร่วมกันใน Minecraft ทุกวันนี้เรายังคงเป็นพื้นที่ทดลองสถาปัตยกรรม การปกครองสมมติ และมิตรภาพของผู้เล่นจริง</p>
+                        <div class="about-grid">
+                            <article class="about-card">
+                                <h3>ชุมชนเป็นเจ้าของ</h3>
+                                <p>บริหารโดยนักเรียนไทย ไม่มีระบบจ่ายเงินเพื่อชนะ ผู้เล่นทุกคนมีส่วนร่วมในการสร้างเมืองและวัฒนธรรมของเซิร์ฟเวอร์</p>
+                            </article>
+                            <article class="about-card">
+                                <h3>สร้างสรรค์เป็นหลัก</h3>
+                                <p>เน้นผลงานสถาปัตยกรรมขนาดใหญ่ โครงการร่วมมือ และรายละเอียดเมืองที่เติบโตจากเรื่องราวของผู้เล่น</p>
+                            </article>
+                            <article class="about-card">
+                                <h3>Java + Bedrock</h3>
+                                <p>เชื่อมต่อได้ทั้งสองแพลตฟอร์ม พร้อมระบบ whitelist และ Discord ที่ดูแลความปลอดภัยของชุมชน</p>
+                            </article>
+                        </div>
+                    </div>
+                </section>
 
-                <div class="status-message js-fallback">
-                    <p>
-                        Interactive status requires JavaScript.
-                        You can still read the latest published snapshot directly.
-                    </p>
+                <section id="join" class="panel">
+                    <div class="panel-body">
+                        <p class="mc-chip">START HERE</p>
+                        <h2>เริ่มต้นการเดินทาง</h2>
+                        <p>เข้าเล่นได้หลังผ่านการตรวจสอบจากผู้ดูแล ไม่ต้องมีประสบการณ์สร้างเมืองมาก่อน ขอเพียงเคารพกติกาและคนในชุมชน</p>
+                        <ol class="join-list">
+                            <li>
+                                <h3>เข้าร่วม Discord</h3>
+                                <p>มาทักทายและอ่านประกาศที่ <a href="https://discord.gg/94epvq7u9U" target="_blank" rel="noopener noreferrer">discord.gg/94epvq7u9U</a></p>
+                            </li>
+                            <li>
+                                <h3>ยื่นคำขอ Whitelist</h3>
+                                <p>ไปที่ช่อง <code>#whitelist-request</code> และทำตามขั้นตอนของบอท</p>
+                            </li>
+                            <li>
+                                <h3>รอการอนุมัติ</h3>
+                                <p>ผู้ดูแลจะตรวจสอบชื่อ Minecraft และเหตุผลที่อยากเข้าร่วมชุมชน</p>
+                            </li>
+                            <li>
+                                <h3>เชื่อมต่อและสร้าง</h3>
+                                <p>หลังได้รับอนุมัติ เชื่อมต่อด้วย <code>dusit.dyn.mk</code> แล้วออกสำรวจโลกได้เลย</p>
+                            </li>
+                        </ol>
+                        <div class="info-callout">
+                            <p class="callout-title">ข้อควรรู้</p>
+                            <p>กรุณากรอกชื่อ Minecraft ให้ถูกต้อง Builder เป็นสิทธิ์แยกจาก Visitor และอาจต้องส่งผลงานเพิ่มเติมเพื่อตรวจสอบ</p>
+                        </div>
+                        <a class="nsw-button nsw-button--dark" href="https://discord.gg/94epvq7u9U" target="_blank" rel="noopener noreferrer">ไปที่ Discord <span aria-hidden="true">↗</span></a>
+                    </div>
+                </section>
 
-                    <a href="data/status.json">
-                        Open status snapshot
+                <section id="map" class="panel">
+                    <div class="panel-body">
+                        <p class="mc-chip">WORLD MAP</p>
+                        <h2>แผนที่โลก</h2>
+                        <p>สำรวจเมืองและผลงานจากมุมมอง BlueMap แบบเรียลไทม์</p>
+                        <div class="map-embed">
+                            <iframe src="https://dusit.dyn.mk/map/#world:151:0:-8873:1111:0:0:0:1:flat" class="map-iframe" title="แผนที่โลก Dusitchintana" loading="lazy" allowfullscreen referrerpolicy="no-referrer"></iframe>
+                        </div>
+                        <p><a href="https://dusit.dyn.mk/map/#world:151:0:-8873:1111:0:0:0:1:flat" target="_blank" rel="noopener noreferrer">เปิดแผนที่แบบเต็ม ↗</a></p>
+                    </div>
+                </section>
+
+                <section id="builds" class="explore">
+                    <div class="section-head">
+                        <div>
+                            <p class="mc-chip">FROM OUR WORLD</p>
+                            <h2>จากโลกของเรา</h2>
+                            <p>สถาปัตยกรรมและรายละเอียดที่ผู้เล่นร่วมกันสร้าง</p>
+                        </div>
+                        <a href="gallery.html">เปิดคลังภาพ →</a>
+                    </div>
+                    <a class="explore-photo" href="gallery.html">
+                        <img src="assets/scene/scene-01.webp?v=2" alt="ภาพผลงานจากเซิร์ฟเวอร์ดุสิตจินตนา" loading="lazy">
+                        <span class="explore-label">
+                            <span><strong>ชมผลงานทั้งหมด</strong><small>ภาพจากโลก Minecraft · คลังภาพชุมชน</small></span>
+                            <span class="label-pixel">GALLERY</span>
+                        </span>
                     </a>
-                </div>
-
-                <div class="skeleton"></div>
-                <div class="skeleton"></div>
-                <div class="skeleton"></div>
-
+                </section>
             </div>
 
-        </div>
-    </section>
+            <aside class="sidebar" aria-label="ข้อมูลชุมชน">
+                <section class="panel welcome-panel">
+                    <p class="mc-chip">WELCOME</p>
+                    <h3>เข้ามาเป็นส่วนหนึ่ง<br>ของโลกใบนี้</h3>
+                    <p>เยี่ยมชมเมือง ร่วมสร้างผลงาน และพบกับผู้เล่นในชุมชนของเรา</p>
+                    <a class="nsw-button nsw-button--dark" href="#join">เริ่มต้นเข้าเล่น <span aria-hidden="true">→</span></a>
+                </section>
 
-    <section id="join" class="fade-in-section">
-        <div class="container">
-            <h2>How to Join</h2>
-            <div class="grid">
-                <div class="step-tile">
-                    <div class="step-number">01</div>
-                    <h3>Join Discord</h3>
-                    <p>Connect with our community at <a href="https://discord.gg/94epvq7u9U" target="_blank" rel="noopener noreferrer">discord.gg/94epvq7u9U</a>.</p>
-                </div>
-                <div class="step-tile">
-                    <div class="step-number">02</div>
-                    <h3>Request Access</h3>
-                    <p>Navigate to the <code>#whitelist-request</code> channel and follow the bot instructions.</p>
-                </div>
-                <div class="step-tile">
-                    <div class="step-number">03</div>
-                    <h3>Apply for Visitor</h3>
-                    <p>Use the application flow to get whitelisted before joining the Minecraft server.</p>
-                </div>
-                <div class="step-tile">
-                    <div class="step-number">04</div>
-                    <h3>Connect and Build</h3>
-                    <p>After approval, connect with <code>dusit.dyn.mk</code> and start exploring the creative server.</p>
-                </div>
-            </div>
-            <div class="info-callout">
-                <p class="callout-title">Application Tip:</p>
-                <p>Keep your Minecraft name accurate and follow the bot instructions carefully. Builder access is separate from visitor access and may require additional review.</p>
-            </div>
-        </div>
-    </section>
+                <section class="panel" id="status">
+                    <h3>เชื่อมต่อเซิร์ฟเวอร์</h3>
+                    <div class="server-row">
+                        <div class="server-state"><span class="status-dot" id="status-dot" aria-hidden="true"></span><span id="status-label">กำลังตรวจสอบสถานะ…</span></div>
+                        <div class="server-ip"><code>dusit.dyn.mk</code><button class="copy-button" type="button" data-copy="dusit.dyn.mk">คัดลอก</button></div>
+                        <div class="server-platforms"><span>Java</span><span>Bedrock</span><span>Discord</span></div>
+                    </div>
+                    <div id="status-container" class="status-grid">
+                        <div class="status-message js-fallback">
+                            <p>ต้องเปิด JavaScript เพื่อดูสถานะสด</p>
+                            <a href="data/status.json">เปิดสถานะล่าสุด</a>
+                        </div>
+                    </div>
+                    <button id="status-refresh" class="btn btn-secondary compact-link" type="button">↻ รีเฟรชสถานะ</button>
+                </section>
 
-    <section id="history" class="fade-in-section">
-        <div class="container">
-            <h2>History</h2>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <div class="timeline-date">Foundation</div>
-                    <h3>The Beginning</h3>
-                    <p>Server started by a group of Thai students interested in Minecraft building and collaboration.</p>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-date">Growth</div>
-                    <h3>Expanding Community</h3>
-                    <p>The community expanded with more builders, projects, and organized builds throughout the years.</p>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-date">Today</div>
-                    <h3>Active Creative Hub</h3>
-                    <p>An active student-run creative build server focusing on teamwork and architecture.</p>
-                </div>
-            </div>
-        </div>
-    </section>
+                <section class="panel">
+                    <h3>พื้นที่ของชุมชน</h3>
+                    <ul class="side-links">
+                        <li><a href="https://discord.gg/94epvq7u9U" target="_blank" rel="noopener noreferrer">พูดคุยและติดต่อผู้ดูแล <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="news.html">ข่าวและประกาศล่าสุด <span aria-hidden="true">→</span></a></li>
+                        <li><a href="gallery.html">คลังภาพผลงาน <span aria-hidden="true">→</span></a></li>
+                        <li><a href="changelog.html">ประวัติการเปลี่ยนแปลงระบบ <span aria-hidden="true">→</span></a></li>
+                    </ul>
+                </section>
 
-    <section id="builds" class="fade-in-section">
-        <div class="container">
-            <div class="section-heading"><div><h2>Gallery</h2><p>ชมภาพผลงานและเรื่องราวจากชุมชนดุสิตจินตนา</p></div><a href="gallery.html" class="btn btn-secondary compact-link">เปิด Gallery →</a></div>
-        </div>
-    </section>
-
-    <section id="map" class="fade-in-section">
-        <div class="container">
-            <div class="section-heading"><div><h2>World Map</h2><p>Live BlueMap view of the Dusitchintana world.</p></div><a href="https://dusit.dyn.mk/map/#world:151:0:-8873:1111:0:0:0:1:flat" class="btn btn-secondary compact-link" target="_blank" rel="noopener noreferrer">Open full map ↗</a></div>
-            <div class="map-embed">
-                <iframe src="https://dusit.dyn.mk/map/#world:151:0:-8873:1111:0:0:0:1:flat" class="map-iframe" title="Dusitchintana live world map" loading="lazy" allowfullscreen referrerpolicy="no-referrer"></iframe>
-            </div>
-        </div>
-    </section>
-
-    <section id="news" class="fade-in-section">
-        <div class="container">
-            <div class="section-heading"><div><h2>Latest News</h2><p>ประกาศที่ผู้ดูแลเลือกเผยแพร่จาก Discord</p></div><a href="news.html" class="btn btn-secondary compact-link">All announcements →</a></div>
-            <div id="news-container">
-                <div class="status-message js-fallback">
-                    <p>Interactive news requires JavaScript. You can still read the public news data directly.</p>
-                    <a href="data/publications.json">Open public news</a>
+                <div class="side-note">
+                    <strong>ประเทศสมมติ · ชุมชนผู้เล่นจริง</strong>
+                    ดุสิตจินตนาเป็นโลกสวมบทบาทใน Minecraft สถาบันและตำแหน่งในเกมไม่มีอำนาจจริง อ่านขอบเขตการเล่นได้ในคำประกาศของชุมชน
                 </div>
-                <div class="skeleton"></div>
-                <div class="skeleton"></div>
-                <div class="skeleton"></div>
-            </div>
+            </aside>
         </div>
-    </section>
+    </main>
 
     <footer>
-        <div class="container">
-            <div>
-                <h3>Dusitchintana Minecraft Server</h3>
-                <p>Thailand 🇹🇭 | <a href="https://discord.gg/94epvq7u9U" target="_blank" rel="noopener noreferrer" class="footer-link">Discord Invite</a></p>
-                <p>
-                    <a href="privacy.html" class="footer-link footer-link-spaced">Privacy Policy</a>
-                    <a href="terms.html" class="footer-link">Terms of Service</a>
-                </p>
-                <p>&copy; 2026 Dusitchintana. All rights reserved.</p>
+        <div class="wrap">
+            <div class="footer-top">
+                <div>
+                    <strong>ดุสิตจินตนา</strong>
+                    <p>โลกที่เราร่วมกันสร้างใน Minecraft</p>
+                </div>
+                <a href="declaration.html">อ่านคำประกาศว่าด้วยโลกสมมติ <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="footer-server">
+                <span>เซิร์ฟเวอร์ <code>dusit.dyn.mk</code></span>
+                <a href="https://discord.gg/94epvq7u9U" target="_blank" rel="noopener noreferrer">Discord ชุมชน ↗</a>
+                <span>Java + Bedrock</span>
+            </div>
+            <div class="footer-bottom">
+                <p>เว็บไซต์ชุมชนของโลกสมมติใน Minecraft · ไม่ใช่หน่วยงานรัฐบาลหรือองค์กรทางการใด ๆ · เนื้อหาประกาศเป็นสำเนาที่ผู้ดูแลอนุมัติจาก Discord</p>
+                <div class="footer-links">
+                    <a href="privacy.html">Privacy</a>
+                    <a href="terms.html">Terms</a>
+                    <a href="admin.html">Admin</a>
+                    <span>© 2026 Dusitchintana</span>
+                </div>
             </div>
         </div>
     </footer>
 
-    <script src="js/main.js?v=20260907-1"></script>
-    <script src="js/publications.js?v=20260906-1"></script>
-    <script src="js/animations.js?v=20261203-1"></script>
-    <script src="js/mc-scroll.js?v=20261203-8"></script>
+    <script src="js/publications.js?v=20261204-1"></script>
+    <script src="js/main.js?v=20261204-1"></script>
+    <script src="js/portal.js?v=20261204-1"></script>
 </body>
 </html>

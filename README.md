@@ -24,14 +24,21 @@ backend/
 
 ## Design direction
 
-Keep the current Minecraft-inspired visual language:
+The public website uses the **community portal** language in `css/portal.css`:
 
-- Use Kanit for body text and Press Start 2P for short display labels.
-- Use the existing `--mc-*` design tokens in `css/style.css` and `css/mc-theme.css`.
-- Prefer deep slate backgrounds with grass, diamond, gold, and redstone accents.
-- Prefer blocky rectangular tiles/buttons and pixel-style shadows over rounded UI.
-- Keep the fixed parallax scene (`js/mc-scroll.js` + `assets/scene/*.webp`) visible but readable; it crossfades through the build screenshots every 20 seconds with a slow cinematic drift.
-- Add new sections using the existing `container`, `grid`, `card`, `step-tile`, `btn`, and `fade-in-section` patterns.
+- A formal community masthead, utility bar, news board, article sidebar and
+  legal-document layout modelled on a civic portal.
+- Kanit for Thai body text; Press Start 2P only for small labels and step
+  numbers, never for long paragraphs.
+- Navy, paper, muted blue-grey and signature red, with grass/dirt rules,
+  item-slot image frames and pixel labels as the Minecraft accent.
+- Build screenshots are content (hero, gallery, article media), not a
+  full-screen wallpaper. This keeps them sharp and readable.
+- Keep the public pages on `css/portal.css`. The protected admin console keeps
+  its own dark control-room styles in `css/mc-theme.css` and
+  `css/admin-control.css`.
+- Add new public sections with the existing `wrap`, `panel`, `nsw-button`,
+  `body-layout`, `sidebar` and `publication-card` patterns.
 - Do not introduce a frontend framework unless there is a clear reason.
 
 ## Editing news
