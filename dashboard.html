@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a121b">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <script src="js/theme-init.js?v=20261204-1"></script>
-    <title>Central Approval Dashboard | Dusitchintana</title>
+    <title>ศูนย์ควบคุมคำขอ | ดุสิตจินตนา</title>
     <link rel="icon" type="image/png" href="assets/brand/dusit-favicon.png">
     <link rel="stylesheet" href="css/style.css?v=20261203-1">
     <link rel="stylesheet" href="css/gallery-panel.css?v=20261203-1">
     <link rel="stylesheet" href="css/mc-theme.css?v=20261203-12">
-    <link rel="stylesheet" href="css/admin-control.css?v=20261204-6">
+    <link rel="stylesheet" href="css/admin-control.css?v=20261205-1">
     <link rel="stylesheet" href="css/theme-toggle.css?v=20261204-1">
-    <link rel="preload" as="image" href="assets/scene/scene-04.webp?v=2" fetchpriority="high">
 </head>
 <body class="mc-page">
-    <div class="mc-decor" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
     <nav aria-label="เมนูหลัก">
         <div class="container">
             <a class="logo" href="index.html">DUSITCHINTANA</a>
@@ -32,12 +32,12 @@
         </div>
     </nav>
 
-    <main class="container gallery-manager mc-main">
+    <main id="main" class="container gallery-manager mc-main">
         <header class="mc-hero">
             <div class="mc-hero-main">
                 <p class="mc-eyebrow">DUSITCHINTANA · ADMIN CONSOLE</p>
-                <h1>CENTRAL <span>CONTROL</span></h1>
-                <p class="mc-hero-sub">ศูนย์อนุมัติคำขอ Whitelist และ Builder · ใช้ร่วมกับ Discord Approval Bot</p>
+                <h1>ศูนย์ควบคุม <span>คำขอ</span></h1>
+                <p class="mc-hero-sub">ตรวจสอบและอนุมัติคำขอ Whitelist และ Builder จาก Discord Approval Bot ในที่เดียว</p>
                 <div class="mc-hero-meta">
                     <span class="mc-status" id="conn-status"><i aria-hidden="true"></i><span id="conn-label">กำลังเชื่อมต่อ…</span></span>
                     <span class="mc-status mc-status-muted" id="last-sync">ยังไม่ซิงก์</span>
@@ -124,8 +124,6 @@
     </main>
 
     <script src="js/dashboard.js?v=20261203-1"></script>
-    <script src="js/animations.js?v=20261203-1"></script>
-    <script src="js/mc-scroll.js?v=20261203-8"></script>
     <script src="js/theme.js?v=20261204-1"></script>
 </body>
 </html>
