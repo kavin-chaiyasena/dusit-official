@@ -190,10 +190,10 @@
 
 .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(300px, .9fr);
-    gap: 40px;
-    align-items: start;
-    padding: 40px 0 40px;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+    gap: 32px;
+    align-items: end;
+    padding: 32px 0 32px;
 }
 
 .hero-photo {
@@ -241,13 +241,13 @@
 
 .photo-caption {
     position: absolute;
-    top: 16px;
-    left: 16px;
-    max-width: calc(100% - 32px);
-    padding: 6px 10px;
-    background: rgba(14, 14, 14, .78);
-    color: var(--sgds-gray-100);
-    border-radius: var(--sgds-border-radius-sm);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: none;
+    padding: 10px 12px;
+    background: rgba(14, 14, 14, .68);
+    color: #fff;
     font-size: .75rem;
     line-height: 1.4;
 }
@@ -444,15 +444,7 @@
 }
 
 .hero-stamp {
-    margin-top: 24px;
-    padding-top: 14px;
-    border-top: 1px solid var(--site-line);
-    color: var(--site-muted);
-    font-family: var(--site-font);
-    font-size: .75rem;
-    font-weight: 500;
-    letter-spacing: .02em;
-    line-height: 1.5;
+    display: none;
 }
 
 .hero-caption-grid {
@@ -541,8 +533,6 @@
     justify-content: space-between;
     gap: 24px;
     margin-bottom: 16px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--site-line);
 }
 
 .section-head h2 {
