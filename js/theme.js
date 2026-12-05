@@ -16,7 +16,7 @@
         root.style.colorScheme = theme;
 
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a1017' : '#002664');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e0e0e' : '#ffffff');
 
         if (persist) {
             try {

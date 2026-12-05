@@ -1,6 +1,7 @@
-/* Shared light/dark switch. Loaded after each page's main stylesheet so the
-   fallback values below match the light portal palette. */
-html:not([data-theme]) .theme-toggle { display: none; }
+/* Shared light/dark switch. Loaded after each page's main stylesheet. */
+html:not([data-theme]) .theme-toggle {
+    display: none;
+}
 
 .theme-toggle {
     display: inline-grid;
@@ -9,60 +10,52 @@ html:not([data-theme]) .theme-toggle { display: none; }
     width: 42px;
     height: 42px;
     padding: 0;
-    border: 1px solid var(--line, #dce0e5);
-    border-radius: 3px;
-    background: #fff;
-    color: var(--navy, #002664);
+    background: var(--sgds-surface-default);
+    color: var(--sgds-color-default);
+    border: 1px solid var(--sgds-border-color-default);
+    border-radius: var(--site-radius-sm, 4px);
     cursor: pointer;
-    transition: background .2s ease, border-color .2s ease, color .2s ease;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
 }
 
 .theme-toggle:hover {
-    background: #edf2f8;
-    border-color: var(--navy, #002664);
+    background: var(--sgds-primary-surface-muted);
+    border-color: var(--sgds-primary-border-color-default);
+    color: var(--site-primary-text, var(--sgds-primary-color-default));
 }
 
 .theme-toggle svg {
+    display: block;
     width: 20px;
     height: 20px;
+}
+
+.theme-toggle .theme-icon-sun {
+    display: none;
+}
+
+[data-theme="dark"] .theme-toggle .theme-icon-moon {
+    display: none;
+}
+
+[data-theme="dark"] .theme-toggle .theme-icon-sun {
     display: block;
 }
 
-.theme-toggle .theme-icon-sun { display: none; }
-
-[data-theme="dark"] .theme-toggle .theme-icon-moon { display: none; }
-[data-theme="dark"] .theme-toggle .theme-icon-sun { display: block; }
-
-[data-theme="dark"] .theme-toggle {
-    background: #101924;
-    color: #e7eef6;
-    border-color: #2a3a4a;
-}
-
-[data-theme="dark"] .theme-toggle:hover {
-    background: #16243a;
-    border-color: #7db4f0;
-}
-
 .mc-page .theme-toggle {
-    width: 34px;
-    height: 34px;
-    margin-left: .35rem;
-}
-
-.mc-page .theme-toggle svg {
-    width: 17px;
-    height: 17px;
+    width: 40px;
+    height: 40px;
+    margin-left: 4px;
 }
 
 @media (max-width: 760px) {
     .theme-toggle {
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
     }
 
     .mc-page .theme-toggle {
-        width: 32px;
-        height: 32px;
+        width: 40px;
+        height: 40px;
     }
 }
