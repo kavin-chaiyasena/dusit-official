@@ -48,7 +48,11 @@ jobs:
           set -Eeuo pipefail
 
           test -f index.html
-          test -f css/style.css
+          test -f css/base.css
+          test -f css/site.css
+          test -f css/admin-control.css
+          test -f css/theme-toggle.css
+          test -f css/sgds/root.css
           test -f js/main.js
           test -f data/news.json
           test -f data/status.json
@@ -56,7 +60,6 @@ jobs:
           test -f terms.html
           test -f declaration.html
           test -f gallery-admin.html
-          test -f css/gallery-panel.css
           test -f backend/validate_public_data.py
 
           if grep -R --line-number --include='*.js' 'innerHTML' js/; then
@@ -175,7 +178,8 @@ jobs:
 
           check_url "$PUBLIC_ORIGIN/" "200"
           check_url "$PUBLIC_ORIGIN/js/main.js" "200"
-          check_url "$PUBLIC_ORIGIN/css/style.css" "200"
+          check_url "$PUBLIC_ORIGIN/css/site.css" "200"
+          check_url "$PUBLIC_ORIGIN/css/admin-control.css" "200"
           check_url "$PUBLIC_ORIGIN/declaration.html" "200"
           check_url "$PUBLIC_ORIGIN/data/news.json" "200"
           check_url "$PUBLIC_ORIGIN/data/status.json" "200"

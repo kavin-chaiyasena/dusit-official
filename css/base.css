@@ -12,10 +12,10 @@
     --site-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --site-max: 1200px;
     --site-gutter: 24px;
-    --site-radius-sm: var(--sgds-border-radius-sm);
-    --site-radius: var(--sgds-border-radius-md);
-    --site-radius-lg: var(--sgds-border-radius-md);
-    --site-radius-xl: var(--sgds-border-radius-md);
+    --site-radius-sm: 2px;
+    --site-radius: 4px;
+    --site-radius-lg: 4px;
+    --site-radius-xl: 4px;
     --site-line: var(--sgds-border-color-muted);
     --site-line-strong: var(--sgds-border-color-default);
     --site-text: var(--sgds-color-default);
